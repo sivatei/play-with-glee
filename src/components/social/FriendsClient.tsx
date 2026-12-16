@@ -223,27 +223,31 @@ export function FriendsClient() {
         </form>
 
         {searchResults.length > 0 ? (
-          <div className="grid gap-3 pt-2 sm:grid-cols-2">
+          <div className="grid gap-3 pt-2 lg:grid-cols-2">
             {searchResults.map((player) => (
               <div
                 key={player.userId}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface-soft/60 p-3.5"
+                className="flex flex-col gap-3 rounded-2xl border border-line bg-surface-soft/60 p-3.5 sm:flex-row sm:items-center sm:justify-between"
               >
-                <div className="flex items-center gap-3">
+                <Link
+                  href={`/players/${player.playerId}`}
+                  className="flex min-w-0 items-center gap-3 transition-opacity hover:opacity-85"
+                >
                   <PlayerAvatar avatarId={player.avatarId} size="md" />
-                  <div>
-                    <p className="font-display text-sm font-extrabold text-ink">
+                  <div className="min-w-0">
+                    <p className="truncate font-display text-sm font-extrabold text-ink hover:underline">
                       {player.username}
                     </p>
                     <p className="font-mono text-xs text-muted">
                       {player.playerId}
                     </p>
                   </div>
-                </div>
+                </Link>
                 <Button
                   type="button"
                   variant="secondary"
                   size="sm"
+                  className="w-full shrink-0 sm:w-auto"
                   onClick={() => sendRequest(player.userId)}
                 >
                   <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -257,7 +261,7 @@ export function FriendsClient() {
 
       {/* Incoming & Outgoing Requests */}
       {incoming.length > 0 || outgoing.length > 0 ? (
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-6 lg:grid-cols-2">
           <Card className="space-y-4">
             <h2 className="font-display text-lg font-extrabold text-ink">
               Incoming Requests ({incoming.length})
@@ -269,24 +273,28 @@ export function FriendsClient() {
                 {incoming.map((req) => (
                   <div
                     key={req.friendshipId}
-                    className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface-soft/60 p-3.5"
+                    className="flex flex-col gap-3 rounded-2xl border border-line bg-surface-soft/60 p-3.5 sm:flex-row sm:items-center sm:justify-between"
                   >
-                    <div className="flex items-center gap-3">
+                    <Link
+                      href={`/players/${req.user.playerId}`}
+                      className="flex min-w-0 items-center gap-3 transition-opacity hover:opacity-85"
+                    >
                       <PlayerAvatar avatarId={req.user.avatarId} size="md" />
-                      <div>
-                        <p className="font-display text-sm font-extrabold text-ink">
+                      <div className="min-w-0">
+                        <p className="truncate font-display text-sm font-extrabold text-ink hover:underline">
                           {req.user.username}
                         </p>
                         <p className="font-mono text-xs text-muted">
                           {req.user.playerId}
                         </p>
                       </div>
-                    </div>
-                    <div className="flex gap-1.5">
+                    </Link>
+                    <div className="flex shrink-0 items-center gap-1.5">
                       <Button
                         type="button"
                         variant="secondary"
                         size="sm"
+                        className="flex-1 sm:flex-initial"
                         onClick={() =>
                           respondRequest(req.friendshipId, "accept")
                         }
@@ -298,6 +306,7 @@ export function FriendsClient() {
                         type="button"
                         variant="ghost"
                         size="sm"
+                        aria-label="Decline request"
                         onClick={() =>
                           respondRequest(req.friendshipId, "reject")
                         }
@@ -322,23 +331,27 @@ export function FriendsClient() {
                 {outgoing.map((req) => (
                   <div
                     key={req.friendshipId}
-                    className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface-soft/60 p-3.5"
+                    className="flex flex-col gap-3 rounded-2xl border border-line bg-surface-soft/60 p-3.5 sm:flex-row sm:items-center sm:justify-between"
                   >
-                    <div className="flex items-center gap-3">
+                    <Link
+                      href={`/players/${req.user.playerId}`}
+                      className="flex min-w-0 items-center gap-3 transition-opacity hover:opacity-85"
+                    >
                       <PlayerAvatar avatarId={req.user.avatarId} size="md" />
-                      <div>
-                        <p className="font-display text-sm font-extrabold text-ink">
+                      <div className="min-w-0">
+                        <p className="truncate font-display text-sm font-extrabold text-ink hover:underline">
                           {req.user.username}
                         </p>
                         <p className="font-mono text-xs text-muted">
                           {req.user.playerId}
                         </p>
                       </div>
-                    </div>
+                    </Link>
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
+                      className="w-full shrink-0 sm:w-auto"
                       onClick={() =>
                         respondRequest(req.friendshipId, "cancel")
                       }
@@ -355,7 +368,7 @@ export function FriendsClient() {
 
       {/* Friends List */}
       <Card className="space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-xl font-extrabold text-ink">
             Your Friends ({friends.length})
           </h2>
@@ -372,30 +385,33 @@ export function FriendsClient() {
             someone from Recently Played With below!
           </p>
         ) : (
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 lg:grid-cols-2">
             {friends.map((friend) => (
               <div
                 key={friend.userId}
                 className="flex flex-col justify-between gap-3 rounded-2xl border border-line bg-surface-soft/60 p-4 sm:flex-row sm:items-center"
               >
-                <div className="flex items-center gap-3">
+                <Link
+                  href={`/players/${friend.playerId}`}
+                  className="flex min-w-0 items-center gap-3 transition-opacity hover:opacity-85"
+                >
                   <PlayerAvatar avatarId={friend.avatarId} size="md" />
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-display text-base font-extrabold text-ink">
-                          {friend.username}
-                        </span>
-                        <Badge tone={presenceTone(friend.presence)}>
-                          {friend.presence}
-                        </Badge>
-                      </div>
-                      <p className="font-mono text-xs text-muted">
-                        {friend.playerId}
-                      </p>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="truncate font-display text-base font-extrabold text-ink hover:underline">
+                        {friend.username}
+                      </span>
+                      <Badge tone={presenceTone(friend.presence)}>
+                        {friend.presence}
+                      </Badge>
                     </div>
+                    <p className="font-mono text-xs text-muted">
+                      {friend.playerId}
+                    </p>
                   </div>
+                </Link>
 
-                  <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                     <Link
                       href={`/messages?with=${friend.userId}`}
                       className="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink hover:border-primary/40"
@@ -445,24 +461,27 @@ export function FriendsClient() {
             recent opponents here.
           </p>
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 lg:grid-cols-2">
             {recent.map((item) => (
               <div
                 key={item.user.userId}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface-soft/60 p-3.5"
+                className="flex flex-col gap-3 rounded-2xl border border-line bg-surface-soft/60 p-3.5 sm:flex-row sm:items-center sm:justify-between"
               >
-                <div className="flex items-center gap-3">
+                <Link
+                  href={`/players/${item.user.playerId}`}
+                  className="flex min-w-0 items-center gap-3 transition-opacity hover:opacity-85"
+                >
                   <PlayerAvatar avatarId={item.user.avatarId} size="md" />
-                  <div>
-                    <p className="font-display text-sm font-extrabold text-ink">
+                  <div className="min-w-0">
+                    <p className="truncate font-display text-sm font-extrabold text-ink hover:underline">
                       {item.user.username}
                     </p>
-                    <p className="text-xs text-muted">
+                    <p className="truncate text-xs text-muted">
                       {item.lastGameSlug} · {item.user.playerId}
                     </p>
                   </div>
-                </div>
-                <div className="flex items-center gap-1.5">
+                </Link>
+                <div className="flex shrink-0 items-center gap-1.5">
                   <Button
                     type="button"
                     variant="secondary"

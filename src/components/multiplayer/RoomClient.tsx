@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -339,11 +340,14 @@ export function RoomClient({
               }`}
             >
               <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
+                <Link
+                  href={`/players/${player.playerId}`}
+                  className="flex min-w-0 items-center gap-3 transition-opacity hover:opacity-85"
+                >
                   <PlayerAvatar avatarId={player.avatarId} size="md" />
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="font-display text-base font-extrabold text-ink">
+                      <span className="truncate font-display text-base font-extrabold text-ink hover:underline">
                         {player.username}
                       </span>
                       {player.userId === currentUserId ? (
@@ -356,12 +360,12 @@ export function RoomClient({
                         </Badge>
                       ) : null}
                     </div>
-                    <p className="text-xs text-muted">
+                    <p className="truncate text-xs text-muted">
                       {player.playerId} · Seat {player.seat} (
                       {player.seat === 1 ? "Coral" : "Teal"})
                     </p>
                   </div>
-                </div>
+                </Link>
 
                 <div className="flex flex-col items-end gap-1">
                   <Badge tone={player.connected ? "secondary" : "amber"}>

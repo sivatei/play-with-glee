@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState, type FormEvent } from "react";
 import { Ban, Flag, Send, VolumeX } from "lucide-react";
@@ -210,21 +211,24 @@ function MessagesInner({ currentUserId }: { currentUserId: string }) {
           {activeConversation ? (
             <>
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
-                <div className="flex items-center gap-2.5">
+                <Link
+                  href={`/players/${activeConversation.friend.playerId}`}
+                  className="flex min-w-0 items-center gap-2.5 transition-opacity hover:opacity-85"
+                >
                   <PlayerAvatar
                     avatarId={activeConversation.friend.avatarId}
                     size="md"
                   />
-                  <div>
-                    <p className="font-display text-base font-extrabold text-ink">
+                  <div className="min-w-0">
+                    <p className="truncate font-display text-base font-extrabold text-ink hover:underline">
                       {activeConversation.friend.username}
                     </p>
-                    <p className="text-xs text-muted">
+                    <p className="truncate text-xs text-muted">
                       {activeConversation.friend.presence} ·{" "}
                       {activeConversation.friend.playerId}
                     </p>
                   </div>
-                </div>
+                </Link>
 
                 <div className="flex items-center gap-1.5">
                   <button

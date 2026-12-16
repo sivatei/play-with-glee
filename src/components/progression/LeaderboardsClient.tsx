@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Calendar, Gamepad2, Trophy, Users } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
@@ -183,35 +184,40 @@ export function LeaderboardsClient() {
               return (
                 <div
                   key={entry.userId}
-                  className={`flex items-center justify-between gap-4 rounded-2xl border p-3.5 ${rankCardClass}`}
+                  className={`flex items-center justify-between gap-3 rounded-2xl border p-3 sm:gap-4 sm:p-3.5 ${rankCardClass}`}
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
                     <span
                       className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-display text-sm font-extrabold ${rankBadgeClass}`}
                     >
                       #{entry.rank}
                     </span>
-                    <PlayerAvatar
-                      avatarId={entry.avatarId}
-                      size="md"
-                      frameKey={entry.equippedFrame}
-                      className={frame?.previewClass ?? "ring-1 ring-line"}
-                    />
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-display text-sm font-extrabold text-ink sm:text-base">
-                          {entry.username}
-                        </span>
-                        <Badge tone="neutral">{entry.equippedTitle}</Badge>
-                        {isMe ? <Badge tone="primary">You</Badge> : null}
+                    <Link
+                      href={`/players/${entry.playerId}`}
+                      className="flex min-w-0 items-center gap-2.5 transition-opacity hover:opacity-85 sm:gap-3"
+                    >
+                      <PlayerAvatar
+                        avatarId={entry.avatarId}
+                        size="md"
+                        frameKey={entry.equippedFrame}
+                        className={frame?.previewClass ?? "ring-1 ring-line"}
+                      />
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                          <span className="truncate font-display text-sm font-extrabold text-ink hover:underline sm:text-base">
+                            {entry.username}
+                          </span>
+                          <Badge tone="neutral">{entry.equippedTitle}</Badge>
+                          {isMe ? <Badge tone="primary">You</Badge> : null}
+                        </div>
+                        <p className="truncate text-xs text-muted">
+                          {entry.playerId} · {entry.secondaryLabel}
+                        </p>
                       </div>
-                      <p className="text-xs text-muted">
-                        {entry.playerId} · {entry.secondaryLabel}
-                      </p>
-                    </div>
+                    </Link>
                   </div>
 
-                  <div className="text-right">
+                  <div className="shrink-0 text-right">
                     <p className="font-display text-lg font-extrabold text-primary">
                       {entry.score}
                     </p>

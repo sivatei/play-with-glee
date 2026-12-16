@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ComponentType } from "react";
+import { useEffect, useState, type ComponentType } from "react";
 import {
   Award,
   Bell,
@@ -58,15 +58,69 @@ function useIsActive() {
   };
 }
 
+interface SocialBadges {
+  friendRequests: number;
+  unreadMessages: number;
+  unreadNotifications: number;
+}
+
+const EMPTY_BADGES: SocialBadges = {
+  friendRequests: 0,
+  unreadMessages: 0,
+  unreadNotifications: 0,
+};
+
+function useSocialBadges(enabled: boolean): SocialBadges {
+  const pathname = usePathname();
+  const [badges, setBadges] = useState<SocialBadges>(EMPTY_BADGES);
+
+  useEffect(() => {
+    if (!enabled) return;
+    let cancelled = false;
+
+    async function load() {
+      try {
+        const res = await fetch("/api/social/badges", { cache: "no-store" });
+        if (!res.ok || cancelled) return;
+        const data = (await res.json()) as Partial<SocialBadges>;
+        if (!cancelled) {
+          setBadges({
+            friendRequests: Number(data.friendRequests ?? 0),
+            unreadMessages: Number(data.unreadMessages ?? 0),
+            unreadNotifications: Number(data.unreadNotifications ?? 0),
+          });
+        }
+      } catch {
+        // Ignore transient polling errors
+      }
+    }
+
+    void load();
+    const timer = setInterval(() => void load(), 8000);
+    const onFocus = () => void load();
+    window.addEventListener("focus", onFocus);
+
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+      window.removeEventListener("focus", onFocus);
+    };
+  }, [enabled, pathname]);
+
+  return enabled ? badges : EMPTY_BADGES;
+}
+
 function NavLink({
   href,
   label,
   active,
+  alertCount = 0,
   onNavigate,
 }: {
   href: string;
   label: string;
   active: boolean;
+  alertCount?: number;
   onNavigate?: () => void;
 }) {
   const Icon = ICONS[href] ?? Grid2x2;
@@ -75,22 +129,45 @@ function NavLink({
       href={href}
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
-      className={`flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+      className={`flex items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
         active
           ? "bg-primary/12 text-primary"
           : "text-muted hover:bg-surface-soft hover:text-ink"
       }`}
     >
-      <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden={true} />
-      {label}
+      <span className="flex items-center gap-3">
+        <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden={true} />
+        {label}
+      </span>
+      {alertCount > 0 ? (
+        <span
+          className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1.5 text-[11px] font-extrabold text-white shadow-sm"
+          aria-label={`${alertCount} new`}
+        >
+          {alertCount > 99 ? "99+" : alertCount}
+        </span>
+      ) : null}
     </Link>
   );
 }
 
-function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
+function SidebarContent({
+  badges,
+  onNavigate,
+}: {
+  badges: SocialBadges;
+  onNavigate?: () => void;
+}) {
   const isActive = useIsActive();
   const { user, logout } = useAuth();
   const isModerator = user?.role === "moderator" || user?.role === "admin";
+
+  function countFor(href: string): number {
+    if (href === "/friends") return badges.friendRequests;
+    if (href === "/messages") return badges.unreadMessages;
+    if (href === "/notifications") return badges.unreadNotifications;
+    return 0;
+  }
 
   return (
     <div className="flex h-full flex-col gap-5 p-4">
@@ -113,6 +190,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             key={item.href}
             {...item}
             active={isActive(item.href)}
+            alertCount={countFor(item.href)}
             onNavigate={onNavigate}
           />
         ))}
@@ -127,6 +205,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                   key={item.href}
                   {...item}
                   active={isActive(item.href)}
+                  alertCount={countFor(item.href)}
                   onNavigate={onNavigate}
                 />
               ))}
@@ -206,6 +285,10 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
 export function Sidebar() {
   const pathname = usePathname();
+  const { user } = useAuth();
+  const badges = useSocialBadges(Boolean(user));
+  const totalAlerts =
+    badges.friendRequests + badges.unreadMessages + badges.unreadNotifications;
   // The drawer is tied to the path it was opened on, so navigating closes it.
   const [openAt, setOpenAt] = useState<string | null>(null);
   const open = openAt === pathname;
@@ -215,7 +298,7 @@ export function Sidebar() {
     <>
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 overflow-y-auto border-r border-line bg-surface lg:block">
-        <SidebarContent />
+        <SidebarContent badges={badges} />
       </aside>
 
       {/* Mobile top bar */}
@@ -232,9 +315,15 @@ export function Sidebar() {
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Open menu"
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-ink"
+          className="relative flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-ink"
         >
           <Menu className="h-5 w-5" aria-hidden="true" />
+          {totalAlerts > 0 ? (
+            <span
+              className="absolute top-1.5 right-1.5 h-2.5 w-2.5 rounded-full bg-rose-500 ring-2 ring-surface"
+              aria-label="Unread alerts"
+            />
+          ) : null}
         </button>
       </header>
 
@@ -256,7 +345,10 @@ export function Sidebar() {
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
-            <SidebarContent onNavigate={() => setOpen(false)} />
+            <SidebarContent
+              badges={badges}
+              onNavigate={() => setOpen(false)}
+            />
           </aside>
         </div>
       ) : null}
