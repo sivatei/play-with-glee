@@ -32,7 +32,7 @@ export async function POST(request: Request) {
       SELECT
         id, player_id, email, username, password_hash, email_verified,
         avatar_id, bio, profile_visibility, role, account_status, games_played, wins, losses,
-        favorite_game, created_at
+        favorite_game, equipped_frame, equipped_title, equipped_bg, created_at
       FROM users
       WHERE LOWER(email) = ${normalized}
          OR LOWER(username) = ${normalized}

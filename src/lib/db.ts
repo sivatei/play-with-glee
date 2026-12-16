@@ -8,7 +8,10 @@ let cachedSql: NeonQueryFunction<false, false> | null = null;
  */
 export function getSql(): NeonQueryFunction<false, false> {
   if (!cachedSql) {
-    const databaseUrl = process.env.DATABASE_URL;
+    const databaseUrl = process.env.DATABASE_URL?.trim().replace(
+      /^["']|["']$/g,
+      "",
+    );
     if (!databaseUrl) {
       throw new Error(
         "DATABASE_URL is not set. Run `neon deploy` to pull Neon environment variables into .env.local.",
