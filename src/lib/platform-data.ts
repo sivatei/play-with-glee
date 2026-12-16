@@ -52,7 +52,7 @@ export const STARTER_GAMES: StarterGamePreview[] = [
     modes: ["Solo"],
     playersLabel: "1 Player",
     targetMilestone: "Milestone 4",
-    statusLabel: "First Solo Game",
+    statusLabel: "Playable Now",
     accent: "secondary",
   },
   {
@@ -64,7 +64,7 @@ export const STARTER_GAMES: StarterGamePreview[] = [
     modes: ["1v1", "Private Room", "Matchmaking"],
     playersLabel: "2 Players",
     targetMilestone: "Milestone 4 / 5",
-    statusLabel: "First 1v1 Game",
+    statusLabel: "Playable Now",
     accent: "primary",
   },
   {

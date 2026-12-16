@@ -1,0 +1,265 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState, type ComponentType } from "react";
+import {
+  Award,
+  Bell,
+  Calendar,
+  Gamepad2,
+  Grid2x2,
+  LogOut,
+  Menu,
+  MessageCircle,
+  Settings,
+  Shield,
+  Swords,
+  Trophy,
+  User,
+  Users,
+  X,
+} from "lucide-react";
+import { useAuth } from "@/components/auth/AuthProvider";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { Button } from "@/components/ui/Button";
+import { PlayerAvatar } from "@/components/ui/PlayerAvatar";
+import { ACCOUNT_NAV, MAIN_NAV } from "@/lib/navigation";
+import { BRAND } from "@/lib/platform-data";
+
+type IconType = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
+
+const ICONS: Record<string, IconType> = {
+  "/": Grid2x2,
+  "/matchmaking": Swords,
+  "/friends": Users,
+  "/messages": MessageCircle,
+  "/leaderboards": Award,
+  "/tournaments": Trophy,
+  "/events": Calendar,
+  "/notifications": Bell,
+  "/profile": User,
+  "/settings": Settings,
+  "/moderation": Shield,
+};
+
+function useIsActive() {
+  const pathname = usePathname();
+  return (href: string) => {
+    if (href === "/") {
+      return (
+        pathname === "/" ||
+        pathname.startsWith("/games") ||
+        pathname.startsWith("/play") ||
+        pathname.startsWith("/rooms")
+      );
+    }
+    return pathname.startsWith(href);
+  };
+}
+
+function NavLink({
+  href,
+  label,
+  active,
+  onNavigate,
+}: {
+  href: string;
+  label: string;
+  active: boolean;
+  onNavigate?: () => void;
+}) {
+  const Icon = ICONS[href] ?? Grid2x2;
+  return (
+    <Link
+      href={href}
+      onClick={onNavigate}
+      aria-current={active ? "page" : undefined}
+      className={`flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+        active
+          ? "bg-primary/12 text-primary"
+          : "text-muted hover:bg-surface-soft hover:text-ink"
+      }`}
+    >
+      <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden={true} />
+      {label}
+    </Link>
+  );
+}
+
+function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
+  const isActive = useIsActive();
+  const { user, logout } = useAuth();
+  const isModerator = user?.role === "moderator" || user?.role === "admin";
+
+  return (
+    <div className="flex h-full flex-col gap-5 p-4">
+      <Link
+        href="/"
+        onClick={onNavigate}
+        className="flex items-center gap-2.5 rounded-2xl px-1.5 py-1"
+      >
+        <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary text-white shadow-sm">
+          <Gamepad2 className="h-5 w-5" aria-hidden="true" />
+        </span>
+        <span className="font-display text-lg leading-tight font-extrabold text-ink">
+          {BRAND.name}
+        </span>
+      </Link>
+
+      <nav aria-label="Main" className="space-y-1">
+        {MAIN_NAV.map((item) => (
+          <NavLink
+            key={item.href}
+            {...item}
+            active={isActive(item.href)}
+            onNavigate={onNavigate}
+          />
+        ))}
+      </nav>
+
+      <div className="mt-auto space-y-3">
+        {user ? (
+          <>
+            <nav aria-label="Account" className="space-y-1 border-t border-line pt-3">
+              {ACCOUNT_NAV.map((item) => (
+                <NavLink
+                  key={item.href}
+                  {...item}
+                  active={isActive(item.href)}
+                  onNavigate={onNavigate}
+                />
+              ))}
+              {isModerator ? (
+                <NavLink
+                  href="/moderation"
+                  label="Moderation"
+                  active={isActive("/moderation")}
+                  onNavigate={onNavigate}
+                />
+              ) : null}
+            </nav>
+
+            <div className="flex items-center justify-between gap-2 rounded-2xl border border-line bg-surface-soft/60 p-2.5">
+              <Link
+                href="/profile"
+                onClick={onNavigate}
+                className="flex min-w-0 items-center gap-2.5"
+              >
+                <PlayerAvatar
+                  avatarId={user.avatarId}
+                  size="xs"
+                  frameKey={user.equippedFrame}
+                />
+                <span className="truncate text-sm font-bold text-ink">
+                  {user.username}
+                </span>
+              </Link>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <ThemeToggle />
+                <button
+                  type="button"
+                  onClick={() => {
+                    onNavigate?.();
+                    void logout();
+                  }}
+                  aria-label="Log out"
+                  title="Log out"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-muted transition-colors hover:text-primary"
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          </>
+        ) : (
+          <div className="space-y-2 border-t border-line pt-3">
+            <div className="flex gap-2">
+              <Button
+                href="/login"
+                variant="outline"
+                size="sm"
+                className="flex-1"
+                onClick={onNavigate}
+              >
+                Log in
+              </Button>
+              <Button
+                href="/register"
+                variant="primary"
+                size="sm"
+                className="flex-1"
+                onClick={onNavigate}
+              >
+                Sign up
+              </Button>
+            </div>
+            <div className="flex justify-end">
+              <ThemeToggle />
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function Sidebar() {
+  const pathname = usePathname();
+  // The drawer is tied to the path it was opened on, so navigating closes it.
+  const [openAt, setOpenAt] = useState<string | null>(null);
+  const open = openAt === pathname;
+  const setOpen = (next: boolean) => setOpenAt(next ? pathname : null);
+
+  return (
+    <>
+      {/* Desktop sidebar */}
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 overflow-y-auto border-r border-line bg-surface lg:block">
+        <SidebarContent />
+      </aside>
+
+      {/* Mobile top bar */}
+      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-line bg-surface/95 px-4 py-2.5 backdrop-blur lg:hidden">
+        <Link href="/" className="flex items-center gap-2">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-white">
+            <Gamepad2 className="h-[18px] w-[18px]" aria-hidden="true" />
+          </span>
+          <span className="font-display text-base font-extrabold text-ink">
+            {BRAND.name}
+          </span>
+        </Link>
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label="Open menu"
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-ink"
+        >
+          <Menu className="h-5 w-5" aria-hidden="true" />
+        </button>
+      </header>
+
+      {/* Mobile drawer */}
+      {open ? (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <button
+            type="button"
+            aria-label="Close menu"
+            onClick={() => setOpen(false)}
+            className="absolute inset-0 bg-ink/40"
+          />
+          <aside className="absolute inset-y-0 left-0 w-72 max-w-[85%] overflow-y-auto bg-surface shadow-xl">
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label="Close menu"
+              className="absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-full border border-line text-muted"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <SidebarContent onNavigate={() => setOpen(false)} />
+          </aside>
+        </div>
+      ) : null}
+    </>
+  );
+}

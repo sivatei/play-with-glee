@@ -2,12 +2,14 @@ import type { ReactNode } from "react";
 
 type BadgeTone = "neutral" | "primary" | "secondary" | "amber" | "indigo";
 
+// Flat, restrained game-HUD label: neutral surface with a crisp colored
+// left accent bar so it reads as an in-game tag without looking like a button.
 const TONE_CLASSES: Record<BadgeTone, string> = {
-  neutral: "bg-surface-soft text-muted border-line",
-  primary: "bg-primary/12 text-primary border-primary/25",
-  secondary: "bg-secondary/12 text-secondary border-secondary/25",
-  amber: "bg-amber/15 text-amber border-amber/30",
-  indigo: "bg-indigo/12 text-indigo border-indigo/25",
+  neutral: "bg-surface-soft/80 text-muted border-line border-l-muted/50",
+  primary: "bg-surface-soft/80 text-ink border-line border-l-primary",
+  secondary: "bg-surface-soft/80 text-ink border-line border-l-secondary",
+  amber: "bg-surface-soft/80 text-ink border-line border-l-amber",
+  indigo: "bg-surface-soft/80 text-ink border-line border-l-indigo",
 };
 
 interface BadgeProps {
@@ -23,7 +25,7 @@ export function Badge({
 }: BadgeProps) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${TONE_CLASSES[tone]} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-md border border-l-[3px] px-2.5 py-0.5 text-[11px] font-bold tracking-wider uppercase select-none ${TONE_CLASSES[tone]} ${className}`}
     >
       {children}
     </span>

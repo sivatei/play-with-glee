@@ -72,6 +72,7 @@ During initial planning review, several important gaps and scope traps were iden
 
 ### Missing Requirements Identified
 - **Game Disconnect & Timeout Handling:** What happens when a player closes their tab mid-match (reconnection grace period, auto-forfeit, bot/skip rules)?
+disconnect their session with the game, but they're not leaving (the game is still running and the other player is still playing).z
 - **Server-Authoritative Game State & Anti-Cheat:** Browser clients cannot be trusted to validate moves, hidden cards, or timers; the server must own game state and hide opponent hands.
 - **Moderation & Safety:** Reporting, muting, profanity filtering, and admin/moderator review tools are required whenever public chat or user-generated bios/drawings exist.
 - **Account Lifecycle & Security:** Rate limiting, session expiration, email-change verification, and account deletion/deactivation.

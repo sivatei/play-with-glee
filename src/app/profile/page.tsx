@@ -1,17 +1,12 @@
-import { PlaceholderPage } from "@/components/layout/PlaceholderPage";
+import { ProfileEditor } from "@/components/profile/ProfileEditor";
+import { requireUser } from "@/lib/auth/session";
+import { getUserProgression } from "@/lib/progression/engine";
 
-export default function ProfilePage() {
+export default async function ProfilePage() {
+  const user = await requireUser("/profile");
+  const progression = await getUserProgression(user.id);
+
   return (
-    <PlaceholderPage
-      title="Player Profile"
-      milestone="Milestone 2 (Core Profile) & Milestone 7 (Progression)"
-      description="Your personal gaming identity showing your avatar, permanent Player ID, bio, game stats, and customizable cosmetics."
-      plannedFeatures={[
-        "Unique Player ID alongside an editable display username",
-        "Total games played, wins, losses, win rate, and per-game stats",
-        "Equipped profile frame, title, and avatar accessories (Version 2)",
-        "Profile privacy controls (Public default, Friends-Only, or Private)",
-      ]}
-    />
+    <ProfileEditor initialUser={user} initialProgression={progression} />
   );
 }
