@@ -219,24 +219,26 @@ export function RoomClient({
             </h1>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={handleCopyCode}
               title="Copy room code"
-              className="inline-flex items-center gap-2.5 rounded-2xl border-2 border-primary/40 bg-primary/10 px-4 py-2 transition-colors hover:border-primary"
+              className="inline-flex w-full items-center justify-between gap-2.5 rounded-2xl border-2 border-primary/40 bg-primary/10 px-4 py-2 transition-colors hover:border-primary sm:w-auto sm:justify-start"
             >
               <span className="text-[11px] font-bold tracking-wider text-muted uppercase">
                 Room Code
               </span>
-              <span className="font-mono text-xl font-extrabold tracking-widest text-primary">
-                {room.code}
+              <span className="inline-flex items-center gap-2">
+                <span className="font-mono text-xl font-extrabold tracking-widest text-primary">
+                  {room.code}
+                </span>
+                {copiedCode ? (
+                  <Check className="h-4 w-4 text-secondary" aria-hidden="true" />
+                ) : (
+                  <Copy className="h-4 w-4 text-primary" aria-hidden="true" />
+                )}
               </span>
-              {copiedCode ? (
-                <Check className="h-4 w-4 text-secondary" aria-hidden="true" />
-              ) : (
-                <Copy className="h-4 w-4 text-primary" aria-hidden="true" />
-              )}
             </button>
 
             {room.roomType === "private" ? (
@@ -339,7 +341,7 @@ export function RoomClient({
                 isTurn ? "border-primary ring-2 ring-primary/20" : ""
               }`}
             >
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <Link
                   href={`/players/${player.playerId}`}
                   className="flex min-w-0 items-center gap-3 transition-opacity hover:opacity-85"
@@ -367,10 +369,22 @@ export function RoomClient({
                   </div>
                 </Link>
 
-                <div className="flex flex-col items-end gap-1">
-                  <Badge tone={player.connected ? "secondary" : "amber"}>
-                    {player.connected ? "Online" : "Reconnecting"}
-                  </Badge>
+                <div className="flex shrink-0 items-center justify-between gap-2 border-t border-line/60 pt-2.5 sm:flex-col sm:items-end sm:gap-1 sm:border-t-0 sm:pt-0">
+                  <span
+                    className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
+                      player.connected
+                        ? "text-emerald-600 dark:text-emerald-400"
+                        : "text-muted/65"
+                    }`}
+                  >
+                    <span
+                      className={`h-2 w-2 rounded-full ${
+                        player.connected ? "bg-emerald-500" : "bg-muted/45"
+                      }`}
+                      aria-hidden="true"
+                    />
+                    {player.connected ? "Online" : "Offline"}
+                  </span>
                   {room.status === "lobby" ? (
                     <span
                       className={`text-xs font-bold ${

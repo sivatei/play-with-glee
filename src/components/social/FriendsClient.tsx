@@ -12,22 +12,14 @@ import {
   UserPlus,
   X,
 } from "lucide-react";
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { PlayerAvatar } from "@/components/ui/PlayerAvatar";
 import type {
   FriendRequestItem,
-  PresenceStatus,
   RecentlyPlayedItem,
   SocialPlayerSummary,
 } from "@/types/social";
-
-function presenceTone(status: PresenceStatus) {
-  if (status === "In-Game") return "primary";
-  if (status === "Online") return "secondary";
-  return "neutral";
-}
 
 export function FriendsClient() {
   const [friends, setFriends] = useState<SocialPlayerSummary[]>([]);
@@ -401,9 +393,27 @@ export function FriendsClient() {
                       <span className="truncate font-display text-base font-extrabold text-ink hover:underline">
                         {friend.username}
                       </span>
-                      <Badge tone={presenceTone(friend.presence)}>
+                      <span
+                        className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
+                          friend.presence === "Online"
+                            ? "text-emerald-600 dark:text-emerald-400"
+                            : friend.presence === "In-Game"
+                              ? "text-secondary"
+                              : "text-muted/65"
+                        }`}
+                      >
+                        <span
+                          className={`h-2 w-2 rounded-full ${
+                            friend.presence === "Online"
+                              ? "bg-emerald-500"
+                              : friend.presence === "In-Game"
+                                ? "bg-secondary"
+                                : "bg-muted/45"
+                          }`}
+                          aria-hidden="true"
+                        />
                         {friend.presence}
-                      </Badge>
+                      </span>
                     </div>
                     <p className="font-mono text-xs text-muted">
                       {friend.playerId}
