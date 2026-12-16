@@ -304,20 +304,13 @@ export function SudokuGame({ game }: { game: GameDefinition }) {
           <p className="text-sm text-muted">
             Careful! You made 3 wrong placements on this board.
           </p>
-          <div className="flex flex-wrap justify-center gap-3">
+          <div className="flex justify-center">
             <button
               type="button"
               onClick={() => startNewGame(difficulty)}
               className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-hover"
             >
               New Game
-            </button>
-            <button
-              type="button"
-              onClick={() => setMistakes(0)}
-              className="rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-ink hover:bg-surface-soft"
-            >
-              Keep Playing
             </button>
           </div>
         </Card>
