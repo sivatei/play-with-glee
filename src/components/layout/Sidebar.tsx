@@ -8,6 +8,7 @@ import {
   Bell,
   Calendar,
   Grid2x2,
+  Loader2,
   LogOut,
   Menu,
   MessageCircle,
@@ -113,29 +114,40 @@ function NavLink({
   href,
   label,
   active,
+  loading = false,
   alertCount = 0,
-  onNavigate,
+  onClick,
 }: {
   href: string;
   label: string;
   active: boolean;
+  loading?: boolean;
   alertCount?: number;
-  onNavigate?: () => void;
+  onClick?: () => void;
 }) {
   const Icon = ICONS[href] ?? Grid2x2;
   return (
     <Link
       href={href}
-      onClick={onNavigate}
+      onClick={onClick}
       aria-current={active ? "page" : undefined}
       className={`flex items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
         active
           ? "bg-primary/12 text-primary"
-          : "text-muted hover:bg-surface-soft hover:text-ink"
+          : loading
+            ? "bg-surface-soft text-ink"
+            : "text-muted hover:bg-surface-soft hover:text-ink"
       }`}
     >
       <span className="flex items-center gap-3">
-        <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden={true} />
+        {loading ? (
+          <Loader2
+            className="h-[18px] w-[18px] shrink-0 animate-spin text-primary"
+            aria-hidden={true}
+          />
+        ) : (
+          <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden={true} />
+        )}
         {label}
       </span>
       {alertCount > 0 ? (
@@ -157,9 +169,25 @@ function SidebarContent({
   badges: SocialBadges;
   onNavigate?: () => void;
 }) {
+  const pathname = usePathname();
   const isActive = useIsActive();
   const { user, logout } = useAuth();
   const isModerator = user?.role === "moderator" || user?.role === "admin";
+  const [pendingNav, setPendingNav] = useState<{
+    from: string;
+    to: string;
+  } | null>(null);
+  const activePendingHref =
+    pendingNav && pendingNav.from === pathname && pendingNav.to !== pathname
+      ? pendingNav.to
+      : null;
+
+  function handleNavClick(href: string) {
+    if (href !== pathname) {
+      setPendingNav({ from: pathname, to: href });
+    }
+    onNavigate?.();
+  }
 
   function countFor(href: string): number {
     if (href === "/friends") return badges.friendRequests;
@@ -184,8 +212,9 @@ function SidebarContent({
             key={item.href}
             {...item}
             active={isActive(item.href)}
+            loading={activePendingHref === item.href}
             alertCount={countFor(item.href)}
-            onNavigate={onNavigate}
+            onClick={() => handleNavClick(item.href)}
           />
         ))}
       </nav>
@@ -199,8 +228,9 @@ function SidebarContent({
                   key={item.href}
                   {...item}
                   active={isActive(item.href)}
+                  loading={activePendingHref === item.href}
                   alertCount={countFor(item.href)}
-                  onNavigate={onNavigate}
+                  onClick={() => handleNavClick(item.href)}
                 />
               ))}
               {isModerator ? (
@@ -208,7 +238,8 @@ function SidebarContent({
                   href="/moderation"
                   label="Moderation"
                   active={isActive("/moderation")}
-                  onNavigate={onNavigate}
+                  loading={activePendingHref === "/moderation"}
+                  onClick={() => handleNavClick("/moderation")}
                 />
               ) : null}
             </nav>

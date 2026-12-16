@@ -135,16 +135,14 @@ export async function getCurrentUser(): Promise<PublicUser | null> {
     return null;
   }
 
-  try {
-    await sql`
-      UPDATE users
-      SET last_active_at = NOW()
-      WHERE id = ${row.id}
-        AND last_active_at < NOW() - INTERVAL '30 seconds'
-    `;
-  } catch {
+  void sql`
+    UPDATE users
+    SET last_active_at = NOW()
+    WHERE id = ${row.id}
+      AND last_active_at < NOW() - INTERVAL '30 seconds'
+  `.catch(() => {
     // Presence heartbeat failure should not block auth
-  }
+  });
 
   return toPublicUser(row);
 }
