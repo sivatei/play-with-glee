@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import { Ban, Flag, Send, VolumeX } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -24,6 +31,7 @@ function MessagesInner({ currentUserId }: { currentUserId: string }) {
   const [draft, setDraft] = useState("");
   const [mutedIds, setMutedIds] = useState<Set<string>>(new Set());
   const [statusNote, setStatusNote] = useState<string | null>(null);
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
   const loadMessages = useCallback(async (targetId: string | null) => {
     const url = targetId
@@ -74,6 +82,10 @@ function MessagesInner({ currentUserId }: { currentUserId: string }) {
     };
   }, [selectedFriendId]);
 
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages.length, selectedFriendId]);
+
   const activeConversation =
     conversations.find((c) => c.friend.userId === selectedFriendId) ?? null;
   const isMuted =
@@ -82,24 +94,60 @@ function MessagesInner({ currentUserId }: { currentUserId: string }) {
 
   async function handleSend(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selectedFriendId || !draft.trim()) return;
+    const text = draft.trim();
+    if (!selectedFriendId || !text) return;
+
+    const tempId = `temp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const nowIso = new Date().toISOString();
+    const optimisticMessage: DirectMessageItem = {
+      id: tempId,
+      senderId: currentUserId,
+      recipientId: selectedFriendId,
+      body: text,
+      createdAt: nowIso,
+      readAt: null,
+    };
 
     setStatusNote(null);
-    const res = await fetch("/api/messages", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        recipientId: selectedFriendId,
-        text: draft.trim(),
-      }),
-    });
+    setDraft("");
+    setMessages((prev) => [...prev, optimisticMessage]);
+    setConversations((prev) =>
+      prev.map((c) =>
+        c.friend.userId === selectedFriendId
+          ? { ...c, lastMessage: text, lastMessageAt: nowIso }
+          : c,
+      ),
+    );
 
-    if (res.ok) {
-      setDraft("");
-      await loadMessages(selectedFriendId);
-    } else {
-      const data = (await res.json()) as { error?: string };
-      setStatusNote(data.error ?? "Could not send message.");
+    try {
+      const res = await fetch("/api/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          recipientId: selectedFriendId,
+          text,
+        }),
+      });
+
+      const data = (await res.json()) as {
+        message?: DirectMessageItem;
+        error?: string;
+      };
+
+      if (res.ok && data.message) {
+        const saved = data.message;
+        setMessages((prev) =>
+          prev.map((m) => (m.id === tempId ? saved : m)),
+        );
+      } else {
+        setMessages((prev) => prev.filter((m) => m.id !== tempId));
+        setDraft(text);
+        setStatusNote(data.error ?? "Could not send message.");
+      }
+    } catch {
+      setMessages((prev) => prev.filter((m) => m.id !== tempId));
+      setDraft(text);
+      setStatusNote("Network error while sending message.");
     }
   }
 
@@ -280,17 +328,18 @@ function MessagesInner({ currentUserId }: { currentUserId: string }) {
                 ) : (
                   messages.map((msg) => {
                     const isMine = msg.senderId === currentUserId;
+                    const isPending = msg.id.startsWith("temp-");
                     return (
                       <div
                         key={msg.id}
                         className={`flex ${isMine ? "justify-end" : "justify-start"}`}
                       >
                         <div
-                          className={`max-w-[80%] rounded-2xl px-4 py-2 text-sm ${
+                          className={`max-w-[80%] rounded-2xl px-4 py-2 text-sm transition-opacity ${
                             isMine
                               ? "bg-primary text-white"
                               : "border border-line bg-surface-soft text-ink"
-                          }`}
+                          } ${isPending ? "opacity-75" : ""}`}
                         >
                           <p>{msg.body}</p>
                         </div>
@@ -298,6 +347,7 @@ function MessagesInner({ currentUserId }: { currentUserId: string }) {
                     );
                   })
                 )}
+                <div ref={messagesEndRef} />
               </div>
 
               <form onSubmit={handleSend} className="space-y-2 border-t border-line pt-3">
