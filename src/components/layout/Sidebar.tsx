@@ -7,7 +7,6 @@ import {
   Award,
   Bell,
   Calendar,
-  Gamepad2,
   Grid2x2,
   LogOut,
   Menu,
@@ -22,10 +21,10 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { Button } from "@/components/ui/Button";
 import { PlayerAvatar } from "@/components/ui/PlayerAvatar";
 import { ACCOUNT_NAV, MAIN_NAV } from "@/lib/navigation";
-import { BRAND } from "@/lib/platform-data";
 
 type IconType = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
 
@@ -176,12 +175,7 @@ function SidebarContent({
         onClick={onNavigate}
         className="flex items-center gap-2.5 rounded-2xl px-1.5 py-1"
       >
-        <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary text-white shadow-sm">
-          <Gamepad2 className="h-5 w-5" aria-hidden="true" />
-        </span>
-        <span className="font-display text-lg leading-tight font-extrabold text-ink">
-          {BRAND.name}
-        </span>
+        <BrandLogo />
       </Link>
 
       <nav aria-label="Main" className="space-y-1">
@@ -304,12 +298,7 @@ export function Sidebar() {
       {/* Mobile top bar */}
       <header className="sticky top-0 z-40 flex items-center justify-between border-b border-line bg-surface/95 px-4 py-2.5 backdrop-blur lg:hidden">
         <Link href="/" className="flex items-center gap-2">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-white">
-            <Gamepad2 className="h-[18px] w-[18px]" aria-hidden="true" />
-          </span>
-          <span className="font-display text-base font-extrabold text-ink">
-            {BRAND.name}
-          </span>
+          <BrandLogo compact />
         </Link>
         <button
           type="button"

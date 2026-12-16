@@ -3,33 +3,33 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg-canvas: #fbf9f5;
+  --bg-canvas: #faf9fd;
   --bg-surface: #ffffff;
-  --bg-surface-soft: #f3efe6;
-  --border-subtle: #e7e0d4;
-  --text-primary: #1f2430;
-  --text-muted: #5d6577;
-  --brand-primary: #ff6b4a;
-  --brand-primary-hover: #ea5737;
+  --bg-surface-soft: #f1eff9;
+  --border-subtle: #e2def2;
+  --text-primary: #1f1b38;
+  --text-muted: #5f5b78;
+  --brand-primary: #5048b8;
+  --brand-primary-hover: #4038a0;
   --brand-secondary: #15a695;
   --brand-amber: #f4a321;
   --brand-indigo: #5b6ee1;
-  --shadow-card: 0 8px 24px -8px rgba(31, 36, 48, 0.08);
+  --shadow-card: 0 8px 24px -8px rgba(31, 27, 56, 0.09);
 }
 
 .dark {
-  --bg-canvas: #131722;
-  --bg-surface: #1c2232;
-  --bg-surface-soft: #242b3e;
-  --border-subtle: #2e374d;
-  --text-primary: #f4f6fb;
-  --text-muted: #a4aec2;
-  --brand-primary: #ff7a5c;
-  --brand-primary-hover: #ff6340;
+  --bg-canvas: #141132;
+  --bg-surface: #1d1945;
+  --bg-surface-soft: #262157;
+  --border-subtle: #352f6d;
+  --text-primary: #f4f4fb;
+  --text-muted: #aba6cb;
+  --brand-primary: #746ce0;
+  --brand-primary-hover: #6259d4;
   --brand-secondary: #2ac7b5;
   --brand-amber: #fbba42;
-  --brand-indigo: #7c8df2;
-  --shadow-card: 0 10px 28px -8px rgba(0, 0, 0, 0.45);
+  --brand-indigo: #8d9cf5;
+  --shadow-card: 0 10px 28px -8px rgba(0, 0, 0, 0.48);
 }
 
 @theme inline {
