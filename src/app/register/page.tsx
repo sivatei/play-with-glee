@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { CheckCircle2, Dices, Eye, EyeOff, UserPlus } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { SocialAuthButtons } from "@/components/auth/SocialAuthButtons";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -154,6 +155,8 @@ export default function RegisterPage() {
             profile.
           </p>
         </div>
+
+        <SocialAuthButtons />
 
         <div className="flex items-center justify-between rounded-2xl border border-line bg-surface-soft/60 px-4 py-3">
           <span className="text-xs font-medium text-muted">

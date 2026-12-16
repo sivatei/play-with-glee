@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
 import { LogIn } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { SocialAuthButtons } from "@/components/auth/SocialAuthButtons";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -24,7 +25,21 @@ function LoginForm() {
 
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(() => {
+    const err = searchParams.get("error");
+    const provider = searchParams.get("provider");
+    if (err === "oauth_not_configured") {
+      const label = provider === "facebook" ? "Facebook" : "Google";
+      return `${label} sign-in is not configured yet. Add ${label.toUpperCase()}_CLIENT_ID and ${label.toUpperCase()}_CLIENT_SECRET in your environment variables.`;
+    }
+    if (err === "suspended") {
+      return "This account has been suspended by moderation.";
+    }
+    if (err === "oauth_failed") {
+      return "Social sign-in was cancelled or failed. Please try again.";
+    }
+    return null;
+  });
   const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -75,6 +90,8 @@ function LoginForm() {
           <span className="font-mono">PWG-123456</span>).
         </p>
       </div>
+
+      <SocialAuthButtons />
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-1.5">
