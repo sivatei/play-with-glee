@@ -88,7 +88,7 @@ export function getOAuthProviderConfig(
     redirectUri: `${origin}/api/auth/oauth/facebook/callback`,
     authUrl: "https://www.facebook.com/v20.0/dialog/oauth",
     tokenUrl: "https://graph.facebook.com/v20.0/oauth/access_token",
-    scope: "email,public_profile",
+    scope: "public_profile",
   };
 }
 
