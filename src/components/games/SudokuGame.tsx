@@ -332,9 +332,9 @@ export function SudokuGame({ game }: { game: GameDefinition }) {
           onRestart={() => startNewGame(difficulty)}
         />
       ) : (
-        <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
+        <div className="grid gap-3 lg:grid-cols-12 lg:gap-6 lg:items-start">
         {/* 9x9 Sudoku Grid */}
-        <Card className="p-3 sm:p-5 lg:col-span-7">
+        <Card className="p-2.5 sm:p-5 lg:col-span-7">
           <div
             role="grid"
             aria-label="Sudoku 9 by 9 grid"
@@ -371,20 +371,22 @@ export function SudokuGame({ game }: { game: GameDefinition }) {
                     onClick={() => setSelected([r, c])}
                     aria-label={`Row ${r + 1} Column ${c + 1}${val ? `, value ${val}` : ", empty"}`}
                     className={`aspect-square flex items-center justify-center text-base font-bold transition-colors sm:text-xl ${borderRight} ${borderBottom} ${
-                      isSelected
-                        ? "bg-primary/25 ring-2 ring-inset ring-primary"
-                        : hasConflict
-                          ? "bg-primary/15 text-primary"
-                          : sameNumber
-                            ? "bg-secondary/20"
-                            : sameLine
-                              ? "bg-surface-soft/80"
-                              : "bg-surface"
+                      isSelected && hasConflict
+                        ? "bg-rose-500/25 ring-2 ring-inset ring-rose-500"
+                        : isSelected
+                          ? "bg-primary/25 ring-2 ring-inset ring-primary"
+                          : hasConflict
+                            ? "bg-rose-500/18"
+                            : sameNumber
+                              ? "bg-secondary/20"
+                              : sameLine
+                                ? "bg-surface-soft/80"
+                                : "bg-surface"
                     } ${
                       isGiven
                         ? "font-extrabold text-ink"
                         : hasConflict
-                          ? "text-primary"
+                          ? "font-extrabold text-rose-500 dark:text-rose-400"
                           : "text-indigo"
                     }`}
                   >
@@ -407,18 +409,18 @@ export function SudokuGame({ game }: { game: GameDefinition }) {
         </Card>
 
         {/* Controls & Number Pad */}
-        <Card className="space-y-5 lg:col-span-5">
+        <Card className="space-y-3 p-3.5 sm:p-5 lg:col-span-5 lg:space-y-5">
           <div className="flex items-center justify-between gap-2">
-            <div className="space-y-1">
-              <h2 className="font-display text-lg font-extrabold text-ink">
+            <div className="space-y-0.5">
+              <h2 className="font-display text-base font-extrabold text-ink lg:text-lg">
                 Controls
               </h2>
-              <p className="text-xs text-muted">
+              <p className="hidden text-xs text-muted lg:block">
                 Tap a cell and choose 1–9.
               </p>
             </div>
             <div
-              className="flex items-center gap-1.5 rounded-full border border-line bg-surface-soft px-3 py-1.5"
+              className="flex items-center gap-1.5 rounded-full border border-line bg-surface-soft px-3 py-1"
               aria-label={`${Math.max(0, 3 - mistakes)} of 3 hearts remaining`}
               title={`${Math.max(0, 3 - mistakes)} of 3 hearts remaining`}
             >
@@ -427,7 +429,7 @@ export function SudokuGame({ game }: { game: GameDefinition }) {
                 return (
                   <Heart
                     key={index}
-                    className={`h-5 w-5 transition-all ${
+                    className={`h-4 w-4 transition-all lg:h-5 lg:w-5 ${
                       active
                         ? "fill-rose-500 text-rose-500 drop-shadow-sm"
                         : "fill-transparent text-muted/35"
@@ -439,14 +441,14 @@ export function SudokuGame({ game }: { game: GameDefinition }) {
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-9 gap-1 sm:gap-1.5 lg:grid-cols-3 lg:gap-2.5">
             {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
               <button
                 key={num}
                 type="button"
                 disabled={solved}
                 onClick={() => placeNumber(num)}
-                className="rounded-2xl border border-line bg-surface-soft/70 py-3 font-display text-xl font-extrabold text-ink transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:bg-primary/10 disabled:opacity-50"
+                className="rounded-xl border border-line bg-surface-soft/70 py-2 font-display text-base font-extrabold text-ink transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:bg-primary/10 disabled:opacity-50 sm:text-lg lg:rounded-2xl lg:py-3 lg:text-xl"
               >
                 {num}
               </button>

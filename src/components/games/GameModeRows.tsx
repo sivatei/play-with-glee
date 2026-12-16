@@ -23,7 +23,7 @@ const MODE_COPY: Record<GameMode, { title: string; hint: string; cta: string }> 
   "Public Matchmaking": {
     title: "Matchmaking",
     hint: "Get paired with another player",
-    cta: "Find match",
+    cta: "Match",
   },
 };
 
@@ -64,7 +64,7 @@ export function GameModeRows({ game }: { game: GameDefinition }) {
                   href="/matchmaking"
                   variant="outline"
                   size="sm"
-                  className="w-full"
+                  className="w-full whitespace-nowrap"
                 >
                   {copy.cta}
                   <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />

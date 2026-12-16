@@ -116,18 +116,18 @@ export default async function PublicPlayerProfilePage({
       </div>
 
       {/* Identity Header Card */}
-      <Card className={activeBg?.previewClass ?? ""}>
+      <Card className={`p-4 sm:p-6 ${activeBg?.previewClass ?? ""}`}>
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+          <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-center sm:text-left">
             <PlayerAvatar
               avatarId={row.avatar_id || "owl"}
               size="xl"
               frameKey={row.equipped_frame || "none"}
               className={activeFrame?.previewClass ?? "ring-1 ring-line"}
             />
-            <div className="min-w-0 space-y-1.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="font-display text-2xl font-extrabold text-ink sm:text-3xl">
+            <div className="min-w-0 w-full space-y-1.5">
+              <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+                <h1 className="max-w-full break-words font-display text-2xl font-extrabold text-ink sm:text-3xl">
                   {row.username}
                 </h1>
                 <Badge tone="indigo">

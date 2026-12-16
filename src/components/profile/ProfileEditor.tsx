@@ -319,18 +319,18 @@ export function ProfileEditor({
       ) : null}
 
       {/* Identity Header Card */}
-      <Card className={activeBg?.previewClass ?? ""}>
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-4">
+      <Card className={`p-4 sm:p-6 ${activeBg?.previewClass ?? ""}`}>
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-center sm:text-left">
             <PlayerAvatar
               avatarId={profile.avatarId}
               size="xl"
               frameKey={progression.equippedFrame}
               className={activeFrame?.previewClass ?? "ring-1 ring-line"}
             />
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="font-display text-2xl font-extrabold text-ink sm:text-3xl">
+            <div className="min-w-0 w-full space-y-1.5">
+              <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+                <h1 className="max-w-full break-words font-display text-2xl font-extrabold text-ink sm:text-3xl">
                   {profile.username}
                 </h1>
                 <Badge tone="indigo">{progression.equippedTitle}</Badge>
@@ -354,7 +354,7 @@ export function ProfileEditor({
               <p className="text-sm text-muted">
                 {profile.bio || "No bio yet — click Edit Profile to add one."}
               </p>
-              <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-muted">
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-1 text-xs text-muted sm:justify-start">
                 <span className="inline-flex items-center gap-1">
                   <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                   Joined {new Date(profile.createdAt).toLocaleDateString()}
@@ -378,12 +378,13 @@ export function ProfileEditor({
             </div>
           </div>
 
-          <div className="shrink-0">
+          <div className="flex shrink-0 justify-center sm:justify-end">
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={openEditor}
+              className="w-full sm:w-auto"
             >
               <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
               Edit Profile
@@ -393,7 +394,7 @@ export function ProfileEditor({
       </Card>
 
       {/* Core Statistics */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
         <Card className="p-4">
           <p className="text-xs font-semibold text-muted">Games Played</p>
           <p className="mt-1 font-display text-2xl font-extrabold text-ink">
@@ -418,7 +419,7 @@ export function ProfileEditor({
             {winRate}%
           </p>
         </Card>
-        <Card className="p-4">
+        <Card className="col-span-2 p-4 lg:col-span-1">
           <p className="text-xs font-semibold text-muted">Favorite Game</p>
           <p className="mt-1 font-display text-lg font-extrabold text-indigo">
             {profile.favoriteGame}
