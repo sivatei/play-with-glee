@@ -19,19 +19,34 @@ import type { ConversationSummary, DirectMessageItem } from "@/types/social";
 
 const QUICK_EMOJIS = ["👋", "🎉", "😄", "🔥", "🎮", "👏"];
 
-function MessagesInner({ currentUserId }: { currentUserId: string }) {
+interface MessagesClientProps {
+  currentUserId: string;
+  initialConversations: ConversationSummary[];
+  initialSelectedFriendId: string | null;
+  initialMessages: DirectMessageItem[];
+}
+
+function MessagesInner({
+  currentUserId,
+  initialConversations,
+  initialSelectedFriendId,
+  initialMessages,
+}: MessagesClientProps) {
   const searchParams = useSearchParams();
   const initialWith = searchParams.get("with");
 
-  const [conversations, setConversations] = useState<ConversationSummary[]>([]);
+  const [conversations, setConversations] =
+    useState<ConversationSummary[]>(initialConversations);
   const [selectedFriendId, setSelectedFriendId] = useState<string | null>(
-    initialWith,
+    initialWith ?? initialSelectedFriendId,
   );
-  const [messages, setMessages] = useState<DirectMessageItem[]>([]);
+  const [messages, setMessages] = useState<DirectMessageItem[]>(initialMessages);
+  const [loadingThread, setLoadingThread] = useState(false);
   const [draft, setDraft] = useState("");
   const [mutedIds, setMutedIds] = useState<Set<string>>(new Set());
   const [statusNote, setStatusNote] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const skipFirstFetchRef = useRef(true);
 
   const loadMessages = useCallback(async (targetId: string | null) => {
     const url = targetId
@@ -72,7 +87,11 @@ function MessagesInner({ currentUserId }: { currentUserId: string }) {
       }
     }
 
-    void syncMessages();
+    if (skipFirstFetchRef.current) {
+      skipFirstFetchRef.current = false;
+    } else {
+      void syncMessages();
+    }
     const poller = window.setInterval(() => {
       void syncMessages();
     }, 2500);
@@ -226,7 +245,15 @@ function MessagesInner({ currentUserId }: { currentUserId: string }) {
                   <button
                     key={conv.friend.userId}
                     type="button"
-                    onClick={() => setSelectedFriendId(conv.friend.userId)}
+                    onClick={() => {
+                      if (conv.friend.userId !== selectedFriendId) {
+                        setLoadingThread(true);
+                        setSelectedFriendId(conv.friend.userId);
+                        void loadMessages(conv.friend.userId).finally(() =>
+                          setLoadingThread(false),
+                        );
+                      }
+                    }}
                     className={`flex w-full items-center justify-between gap-3 rounded-2xl border p-3 text-left transition-colors ${
                       active
                         ? "border-primary bg-primary/10"
@@ -316,7 +343,11 @@ function MessagesInner({ currentUserId }: { currentUserId: string }) {
               </div>
 
               <div className="flex-1 space-y-2.5 overflow-y-auto py-2 max-h-80">
-                {isMuted ? (
+                {loadingThread ? (
+                  <p className="text-center text-sm text-muted py-10">
+                    Loading messages...
+                  </p>
+                ) : isMuted ? (
                   <p className="text-center text-sm text-muted py-10">
                     Messages from {activeConversation.friend.username} are
                     muted locally.
@@ -390,10 +421,10 @@ function MessagesInner({ currentUserId }: { currentUserId: string }) {
   );
 }
 
-export function MessagesClient({ currentUserId }: { currentUserId: string }) {
+export function MessagesClient(props: MessagesClientProps) {
   return (
     <Suspense fallback={<Card>Loading messages...</Card>}>
-      <MessagesInner currentUserId={currentUserId} />
+      <MessagesInner {...props} />
     </Suspense>
   );
 }
