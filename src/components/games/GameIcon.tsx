@@ -58,12 +58,12 @@ function GameArt({ slug }: { slug: string }) {
           <text x="68" y="72.5" textAnchor="middle" fill="#164A36" fontSize="14" fontWeight="700" fontFamily="system-ui, sans-serif">
             9
           </text>
-          {/* Pencil */}
-          <g transform="translate(76 74) rotate(-42)">
-            <rect x="-4" y="-14" width="8" height="22" rx="1.5" fill="#F4B23B" />
-            <rect x="-4" y="-18" width="8" height="5" rx="1.5" fill="#E87D93" />
-            <polygon points="-4,8 4,8 0,16" fill="#FCE2B6" />
-            <polygon points="-1.5,13 1.5,13 0,16" fill="#262626" />
+          {/* Pencil pointing inward toward grid */}
+          <g transform="translate(76 74) rotate(-45)">
+            <polygon points="-4,-8 4,-8 0,-17" fill="#FCE2B6" />
+            <polygon points="-1.5,-13.5 1.5,-13.5 0,-17" fill="#262626" />
+            <rect x="-4" y="-8" width="8" height="20" rx="1" fill="#F4B23B" />
+            <rect x="-4" y="11" width="8" height="5.5" rx="1.5" fill="#E87D93" />
           </g>
         </>
       );
@@ -180,7 +180,7 @@ function GameArt({ slug }: { slug: string }) {
       return (
         <>
           <SoftAura />
-          {/* 4x4 checkerboard with rounded outer frame */}
+          {/* 4x4 checkerboard */}
           <rect x="17" y="17" width="66" height="66" rx="10" fill="#48409A" />
           {[0, 1, 2, 3].map((r) =>
             [0, 1, 2, 3].map((c) => {
@@ -201,26 +201,27 @@ function GameArt({ slug }: { slug: string }) {
             }),
           )}
           {/* Ground shadow */}
-          <ellipse cx="50" cy="81" rx="20" ry="3.5" fill="#2A2468" opacity="0.35" />
-          {/* Classic White Chess King */}
+          <ellipse cx="50" cy="81" rx="21" ry="3.5" fill="#2A2468" opacity="0.35" />
+          {/* White Chess Piece */}
           <g
             stroke="#2F287A"
-            strokeWidth="2.8"
+            strokeWidth="2.6"
             strokeLinejoin="round"
             strokeLinecap="round"
             fill="#FFFFFF"
           >
             {/* Cross */}
-            <line x1="50" y1="15" x2="50" y2="27" />
-            <line x1="45" y1="20.5" x2="55" y2="20.5" />
-            {/* Crown dome */}
-            <circle cx="50" cy="34" r="9.5" />
+            <line x1="50" y1="16" x2="50" y2="26" />
+            <line x1="45.5" y1="20.5" x2="54.5" y2="20.5" />
+            {/* Head orb */}
+            <circle cx="50" cy="32.5" r="6.8" />
             {/* Collar */}
-            <rect x="38.5" y="42.5" width="23" height="5.5" rx="2.75" />
-            {/* Flared body */}
-            <path d="M43 48 C42 57 38.5 64 36 70.5 H64 C61.5 64 58 57 57 48 Z" />
-            {/* Base */}
-            <rect x="32.5" y="70.5" width="35" height="7.5" rx="3.75" />
+            <rect x="40" y="39" width="20" height="4.5" rx="2.25" />
+            {/* Concave flared body */}
+            <path d="M44.5 43.5 Q43 56 36.5 67.5 H63.5 Q57 56 55.5 43.5 Z" />
+            {/* Stepped base */}
+            <rect x="34" y="67.5" width="32" height="5" rx="2.5" />
+            <rect x="31" y="72.5" width="38" height="6" rx="3" />
           </g>
         </>
       );
