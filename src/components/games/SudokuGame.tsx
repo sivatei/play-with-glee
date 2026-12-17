@@ -318,23 +318,18 @@ export function SudokuGame({ game }: { game: GameDefinition }) {
       ) : null}
 
       {tooManyMistakes ? (
-        <Card className="mx-auto max-w-md space-y-4 text-center">
-          <h2 className="font-display text-2xl font-extrabold text-primary">
-            3 Mistakes Reached
-          </h2>
-          <p className="text-sm text-muted">
-            Careful! You made 3 wrong placements on this board.
-          </p>
-          <div className="flex justify-center">
-            <button
-              type="button"
-              onClick={() => startNewGame(difficulty)}
-              className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-hover"
-            >
-              New Game
-            </button>
-          </div>
-        </Card>
+        <MatchResultCard
+          title="3 Mistakes Reached"
+          subtitle="Careful! You made 3 wrong placements on this board."
+          badgeText="Game Over"
+          badgeTone="amber"
+          durationSeconds={elapsedSeconds}
+          movesCount={movesCount}
+          extraLabel="Difficulty"
+          extraValue={difficulty.toUpperCase()}
+          saveStatus="saved"
+          onPlayAgain={() => startNewGame(difficulty)}
+        />
       ) : effectivelyPaused && !solved ? (
         <PausedGameCard
           isSavedResume={showResumePrompt}
@@ -361,7 +356,8 @@ export function SudokuGame({ game }: { game: GameDefinition }) {
                 const isGiven = puzzleData.given[r][c];
                 const isWrongEntry =
                   val !== 0 && !isGiven && val !== puzzleData.solution[r][c];
-                const hasConflict = conflicts[r][c] || isWrongEntry;
+                const hasConflict =
+                  !isGiven && (conflicts[r][c] || isWrongEntry);
                 const sameNumber =
                   selectedValue !== 0 && val === selectedValue && !isSelected;
                 const sameLine =
