@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { KeyRound, Loader2, Plus, Search, Swords, X } from "lucide-react";
+import { useMemo, useState, type FormEvent } from "react";
+import { KeyRound, Plus, Search } from "lucide-react";
 import { GameIcon } from "@/components/games/GameIcon";
-import { formatDuration } from "@/components/games/GameShell";
 import { Button } from "@/components/ui/Button";
 import { isPlayable } from "@/lib/games-catalog";
 import type { GameDefinition } from "@/types/games";
@@ -83,87 +82,9 @@ function JoinRoomForm() {
 }
 
 export function GameHub({ games }: { games: GameDefinition[] }) {
-  const router = useRouter();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const [joinOpen, setJoinOpen] = useState(false);
-
-  // Inline matchmaking state
-  const [searchingMatch, setSearchingMatch] = useState(false);
-  const [waitSeconds, setWaitSeconds] = useState(0);
-  const [matchError, setMatchError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!searchingMatch) return;
-
-    const timer = window.setInterval(() => {
-      setWaitSeconds((prev) => prev + 1);
-    }, 1000);
-
-    const poller = window.setInterval(async () => {
-      try {
-        const res = await fetch("/api/matchmaking/status", {
-          cache: "no-store",
-        });
-        if (!res.ok) return;
-        const data = (await res.json()) as {
-          status: string;
-          roomCode?: string;
-        };
-        if (data.status === "matched" && data.roomCode) {
-          setSearchingMatch(false);
-          router.push(`/rooms/${data.roomCode}`);
-        } else if (data.status === "idle") {
-          setSearchingMatch(false);
-        }
-      } catch {
-        // Retry on next poll
-      }
-    }, 1200);
-
-    return () => {
-      window.clearInterval(timer);
-      window.clearInterval(poller);
-    };
-  }, [router, searchingMatch]);
-
-  async function startMatchmaking() {
-    setMatchError(null);
-    setWaitSeconds(0);
-    setJoinOpen(false);
-    try {
-      const res = await fetch("/api/matchmaking/join", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ gameSlug: "connect-four" }),
-      });
-      if (res.status === 401) {
-        router.push("/login?next=/");
-        return;
-      }
-      const data = (await res.json()) as {
-        status?: string;
-        roomCode?: string;
-        error?: string;
-      };
-      if (!res.ok) {
-        setMatchError(data.error ?? "Could not start matchmaking.");
-        return;
-      }
-      if (data.status === "matched" && data.roomCode) {
-        router.push(`/rooms/${data.roomCode}`);
-        return;
-      }
-      setSearchingMatch(true);
-    } catch {
-      setMatchError("Network error while joining matchmaking.");
-    }
-  }
-
-  async function cancelMatchmaking() {
-    setSearchingMatch(false);
-    await fetch("/api/matchmaking/cancel", { method: "POST" }).catch(() => {});
-  }
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -183,9 +104,9 @@ export function GameHub({ games }: { games: GameDefinition[] }) {
     <div className="space-y-5">
       <h1 className="sr-only">Games</h1>
 
-      {/* Host / Join / Find Match */}
-      <div className="space-y-3 sm:max-w-xl">
-        <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+      {/* Host / Join */}
+      <div className="space-y-3 sm:max-w-md">
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
           <HostRoomButton variant="primary" size="lg">
             <Plus className="h-4 w-4" aria-hidden="true" />
             Host
@@ -203,52 +124,9 @@ export function GameHub({ games }: { games: GameDefinition[] }) {
               Join
             </Button>
           </div>
-          <div>
-            <Button
-              type="button"
-              variant={searchingMatch ? "secondary" : "outline"}
-              size="lg"
-              className="w-full"
-              onClick={searchingMatch ? cancelMatchmaking : startMatchmaking}
-            >
-              <Swords className="h-4 w-4" aria-hidden="true" />
-              {searchingMatch ? "Cancel" : "Match"}
-            </Button>
-          </div>
         </div>
 
         {joinOpen ? <JoinRoomForm /> : null}
-
-        {searchingMatch ? (
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-secondary/35 bg-secondary/10 px-4 py-2.5 text-sm">
-            <span className="inline-flex items-center gap-2 font-semibold text-ink">
-              <Loader2
-                className="h-4 w-4 animate-spin text-secondary"
-                aria-hidden="true"
-              />
-              Finding Connect Four match...
-            </span>
-            <div className="flex items-center gap-3">
-              <span className="font-mono text-xs font-bold text-secondary">
-                {formatDuration(waitSeconds)}
-              </span>
-              <button
-                type="button"
-                onClick={cancelMatchmaking}
-                aria-label="Cancel matchmaking"
-                className="text-muted hover:text-ink"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-        ) : null}
-
-        {matchError ? (
-          <p role="alert" className="text-xs font-semibold text-primary">
-            {matchError}
-          </p>
-        ) : null}
       </div>
 
       {/* Search + filter */}

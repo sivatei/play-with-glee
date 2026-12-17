@@ -9,7 +9,6 @@ export const MAIN_NAV: NavItem[] = [
   { label: "Leaderboards", href: "/leaderboards" },
   { label: "Friends", href: "/friends" },
   { label: "Messages", href: "/messages" },
-  { label: "Tournaments", href: "/tournaments" },
   { label: "Events", href: "/events" },
 ];
 
