@@ -198,7 +198,7 @@ export function MatchmakingClient({
               onClick={handleStartSearch}
             >
               <Search className="h-4 w-4" aria-hidden="true" />
-              Find Connect Four Match
+              Find Match
             </Button>
             <Button href="/rooms" variant="outline" size="lg">
               Use Private Room Instead
