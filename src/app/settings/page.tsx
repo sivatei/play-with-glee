@@ -1,4 +1,6 @@
 import { AccountSettingsCard } from "@/components/settings/AccountSettingsCard";
+import { BlockManagementCard } from "@/components/settings/BlockManagementCard";
+import { HelpAndFeedbackCard } from "@/components/settings/HelpAndFeedbackCard";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { Card } from "@/components/ui/Card";
 import { requireUser } from "@/lib/auth/session";
@@ -32,6 +34,10 @@ export default async function SettingsPage() {
         </div>
         <ThemeToggle showLabel />
       </Card>
+
+      <BlockManagementCard />
+
+      <HelpAndFeedbackCard />
     </div>
   );
 }
