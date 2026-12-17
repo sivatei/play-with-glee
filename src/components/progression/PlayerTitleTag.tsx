@@ -20,7 +20,7 @@ const TITLE_STYLES: Record<
     icon: "zap",
   },
   "Community Star": {
-    wrapper: "bg-[#9F6F24] text-white border-[#82591B]",
+    wrapper: "bg-amber-500 text-white border-amber-600",
     icon: "star",
   },
   "Season 1 Challenger": {
