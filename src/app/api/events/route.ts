@@ -5,32 +5,97 @@ import type { CommunityEventItem } from "@/types/community";
 
 export const dynamic = "force-dynamic";
 
-async function ensureDefaultEvents() {
+function getPeriodBounds() {
+  const now = new Date();
+  const dayStart = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+  );
+  const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
+  const dayKey = dayStart.toISOString().slice(0, 10);
+
+  const utcDay = dayStart.getUTCDay();
+  const daysSinceMonday = utcDay === 0 ? 6 : utcDay - 1;
+  const weekStart = new Date(
+    dayStart.getTime() - daysSinceMonday * 24 * 60 * 60 * 1000,
+  );
+  const weekEnd = new Date(weekStart.getTime() + 7 * 24 * 60 * 60 * 1000);
+  const weekKey = weekStart.toISOString().slice(0, 10);
+
+  return {
+    dayStart: dayStart.toISOString(),
+    dayEnd: dayEnd.toISOString(),
+    dayKey,
+    weekStart: weekStart.toISOString(),
+    weekEnd: weekEnd.toISOString(),
+    weekKey,
+  };
+}
+
+async function ensureDefaultEvents(bounds: ReturnType<typeof getPeriodBounds>) {
   const sql = getSql();
-  const endsAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
 
   await sql`
     INSERT INTO community_events (slug, title, description, game_slug, bonus_points, season_tag, active, ends_at)
     VALUES
       (
-        'season1-sudoku-focus',
-        'Season 1 Daily Sudoku Focus',
-        'Complete a Sudoku puzzle during Season 1 to claim bonus Platform Points and Season 1 Challenger cosmetics.',
+        ${`daily-sudoku-${bounds.dayKey}`},
+        'Daily Sudoku Focus',
+        'Complete 1 Sudoku puzzle today.',
         'sudoku',
-        50,
-        'Season 1',
+        40,
+        'Daily',
         TRUE,
-        ${endsAt}
+        ${bounds.dayEnd}
       ),
       (
-        'season1-connect-jam',
-        'Season 1 Connect Four Jam',
-        'Play any Connect Four match (vs. Bot, Local, Private Room, or Matchmaking) to claim your Season 1 event bonus.',
+        ${`daily-connect-${bounds.dayKey}`},
+        'Daily Connect Four Match',
+        'Play 1 Connect Four match today.',
         'connect-four',
-        60,
-        'Season 1',
+        50,
+        'Daily',
         TRUE,
-        ${endsAt}
+        ${bounds.dayEnd}
+      ),
+      (
+        ${`daily-reaction-${bounds.dayKey}`},
+        'Daily Reaction Sprint',
+        'Complete 1 Reaction Speed run today.',
+        'reaction-speed',
+        35,
+        'Daily',
+        TRUE,
+        ${bounds.dayEnd}
+      ),
+      (
+        ${`weekly-sudoku-${bounds.weekKey}`},
+        'Weekly Sudoku Marathon',
+        'Complete 3 Sudoku puzzles this week.',
+        'sudoku',
+        120,
+        'Weekly',
+        TRUE,
+        ${bounds.weekEnd}
+      ),
+      (
+        ${`weekly-connect-${bounds.weekKey}`},
+        'Weekly Connect Four Clash',
+        'Play 3 Connect Four matches this week.',
+        'connect-four',
+        150,
+        'Weekly',
+        TRUE,
+        ${bounds.weekEnd}
+      ),
+      (
+        ${`weekly-reaction-${bounds.weekKey}`},
+        'Weekly Reflex Challenge',
+        'Complete 3 Reaction Speed runs this week.',
+        'reaction-speed',
+        100,
+        'Weekly',
+        TRUE,
+        ${bounds.weekEnd}
       )
     ON CONFLICT (slug) DO NOTHING
   `;
@@ -38,7 +103,8 @@ async function ensureDefaultEvents() {
 
 export async function GET() {
   try {
-    await ensureDefaultEvents();
+    const bounds = getPeriodBounds();
+    await ensureDefaultEvents(bounds);
     const user = await getCurrentUser();
     const sql = getSql();
 
@@ -56,14 +122,27 @@ export async function GET() {
           SELECT 1 FROM event_claims ec
           WHERE ec.event_id = e.id AND ec.user_id = ${user?.id ?? null}
         ) AS claimed,
-        EXISTS (
-          SELECT 1 FROM match_results mr
-          WHERE mr.user_id = ${user?.id ?? null}
-            AND mr.game_slug = e.game_slug
-        ) AS eligible
+        CASE
+          WHEN e.season_tag = 'Weekly' THEN (
+            SELECT COUNT(*)::int FROM match_results mr
+            WHERE mr.user_id = ${user?.id ?? null}
+              AND mr.game_slug = e.game_slug
+              AND mr.created_at >= ${bounds.weekStart}
+          ) >= 3
+          ELSE (
+            SELECT COUNT(*)::int FROM match_results mr
+            WHERE mr.user_id = ${user?.id ?? null}
+              AND mr.game_slug = e.game_slug
+              AND mr.created_at >= ${bounds.dayStart}
+          ) >= 1
+        END AS eligible
       FROM community_events e
-      WHERE e.active = TRUE AND e.ends_at > NOW()
-      ORDER BY e.bonus_points ASC
+      WHERE e.active = TRUE
+        AND e.ends_at > NOW()
+        AND e.season_tag IN ('Daily', 'Weekly')
+      ORDER BY
+        CASE WHEN e.season_tag = 'Daily' THEN 0 ELSE 1 END,
+        e.bonus_points ASC
     `) as {
       id: string;
       slug: string;
@@ -94,7 +173,7 @@ export async function GET() {
   } catch (error) {
     console.error("Load events error:", error);
     return NextResponse.json(
-      { error: "Could not load community events." },
+      { error: "Could not load events." },
       { status: 500 },
     );
   }

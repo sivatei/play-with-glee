@@ -21,7 +21,7 @@ export async function POST(request: Request) {
 
     const sql = getSql();
     const rows = (await sql`
-      SELECT id, game_slug, bonus_points, active
+      SELECT id, game_slug, bonus_points, season_tag, active, ends_at
       FROM community_events
       WHERE id = ${eventId}
       LIMIT 1
@@ -29,23 +29,42 @@ export async function POST(request: Request) {
       id: string;
       game_slug: string;
       bonus_points: number;
+      season_tag: string;
       active: boolean;
+      ends_at: string | Date;
     }[];
 
     const ev = rows[0];
-    if (!ev || !ev.active) {
-      return NextResponse.json({ error: "Event not found." }, { status: 404 });
+    if (!ev || !ev.active || new Date(ev.ends_at).getTime() <= Date.now()) {
+      return NextResponse.json({ error: "Event not found or expired." }, { status: 404 });
     }
 
-    const played = await sql`
-      SELECT 1 FROM match_results
-      WHERE user_id = ${user.id} AND game_slug = ${ev.game_slug}
-      LIMIT 1
-    `;
-    if (played.length === 0) {
+    const now = new Date();
+    const dayStart = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+    );
+    const utcDay = dayStart.getUTCDay();
+    const daysSinceMonday = utcDay === 0 ? 6 : utcDay - 1;
+    const weekStart = new Date(
+      dayStart.getTime() - daysSinceMonday * 24 * 60 * 60 * 1000,
+    );
+
+    const isWeekly = ev.season_tag === "Weekly";
+    const requiredMatches = isWeekly ? 3 : 1;
+    const since = isWeekly ? weekStart.toISOString() : dayStart.toISOString();
+
+    const playedRows = (await sql`
+      SELECT COUNT(*)::int AS count FROM match_results
+      WHERE user_id = ${user.id}
+        AND game_slug = ${ev.game_slug}
+        AND created_at >= ${since}
+    `) as { count: number }[];
+    const playedCount = Number(playedRows[0]?.count ?? 0);
+
+    if (playedCount < requiredMatches) {
       return NextResponse.json(
         {
-          error: `Play at least 1 ${ev.game_slug} match first to unlock this event reward!`,
+          error: `Play ${requiredMatches} ${ev.game_slug} ${requiredMatches === 1 ? "match" : "matches"} ${isWeekly ? "this week" : "today"} to unlock this reward (${playedCount}/${requiredMatches}).`,
         },
         { status: 400 },
       );

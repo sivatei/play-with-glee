@@ -92,66 +92,97 @@ export function EventsClient() {
         </p>
       ) : null}
 
-      {/* Active Events */}
-      <section className="space-y-3">
-        <h2 className="font-display text-lg font-extrabold text-ink">
-          Active Events
-        </h2>
-        {loading ? (
-          <Card>
-            <p className="text-sm text-muted">Loading...</p>
-          </Card>
-        ) : (
-          <div className="grid gap-4 md:grid-cols-2">
-            {events.map((ev) => (
-              <Card key={ev.id} className="flex flex-col justify-between gap-4 p-5">
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <Badge tone="indigo">{ev.seasonTag}</Badge>
-                    <Badge tone="amber">+{ev.bonusPoints} pts</Badge>
-                  </div>
-                  <h3 className="font-display text-lg font-extrabold text-ink">
-                    {ev.title}
-                  </h3>
-                  <p className="text-xs text-muted">
-                    {ev.gameSlug === "sudoku"
-                      ? "Complete 1 Sudoku"
-                      : "Play 1 Connect Four match"}
-                  </p>
-                </div>
+      {/* Daily & Weekly Events */}
+      {loading ? (
+        <Card>
+          <p className="text-sm text-muted">Loading...</p>
+        </Card>
+      ) : (
+        <>
+          {(["Daily", "Weekly"] as const).map((period) => {
+            const list = events.filter((e) => e.seasonTag === period);
+            if (list.length === 0) return null;
 
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
-                  <Button
-                    href={`/play/${ev.gameSlug}`}
-                    variant="outline"
-                    size="sm"
-                  >
-                    Play {ev.gameSlug === "sudoku" ? "Sudoku" : "Connect Four"}
-                  </Button>
-
-                  {ev.claimed ? (
-                    <Badge tone="secondary">
-                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                      Claimed
-                    </Badge>
-                  ) : (
-                    <Button
-                      type="button"
-                      variant={ev.eligible ? "primary" : "ghost"}
-                      size="sm"
-                      disabled={!ev.eligible}
-                      onClick={() => handleClaim(ev.id)}
-                    >
-                      <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                      {ev.eligible ? "Claim" : "Locked"}
-                    </Button>
-                  )}
+            return (
+              <section key={period} className="space-y-3">
+                <div className="flex items-baseline justify-between gap-2">
+                  <h2 className="font-display text-lg font-extrabold text-ink">
+                    {period} Events
+                  </h2>
+                  <span className="text-xs font-medium text-muted">
+                    {period === "Daily"
+                      ? "Renews every day"
+                      : "Renews every week"}
+                  </span>
                 </div>
-              </Card>
-            ))}
-          </div>
-        )}
-      </section>
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                  {list.map((ev) => {
+                    const gameLabel =
+                      ev.gameSlug === "sudoku"
+                        ? "Sudoku"
+                        : ev.gameSlug === "reaction-speed"
+                          ? "Reaction Speed"
+                          : "Connect Four";
+
+                    return (
+                      <Card
+                        key={ev.id}
+                        className="flex flex-col justify-between gap-4 p-5"
+                      >
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <Badge
+                              tone={period === "Daily" ? "indigo" : "secondary"}
+                            >
+                              {ev.seasonTag}
+                            </Badge>
+                            <Badge tone="amber">+{ev.bonusPoints} pts</Badge>
+                          </div>
+                          <h3 className="font-display text-lg font-extrabold text-ink">
+                            {ev.title}
+                          </h3>
+                          <p className="text-xs text-muted">{ev.description}</p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
+                          <Button
+                            href={`/play/${ev.gameSlug}`}
+                            variant="outline"
+                            size="sm"
+                          >
+                            Play {gameLabel}
+                          </Button>
+
+                          {ev.claimed ? (
+                            <Badge tone="secondary">
+                              <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                              Claimed
+                            </Badge>
+                          ) : (
+                            <Button
+                              type="button"
+                              variant={ev.eligible ? "primary" : "ghost"}
+                              size="sm"
+                              disabled={!ev.eligible}
+                              onClick={() => handleClaim(ev.id)}
+                            >
+                              <Sparkles
+                                className="h-3.5 w-3.5"
+                                aria-hidden="true"
+                              />
+                              {ev.eligible ? "Claim" : "Locked"}
+                            </Button>
+                          )}
+                        </div>
+                      </Card>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })}
+        </>
+      )}
 
       {/* Live Spectator Matches */}
       <section className="space-y-3">

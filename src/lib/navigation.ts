@@ -6,10 +6,10 @@ export interface NavItem {
 /** Primary destinations shown at the top of the sidebar. */
 export const MAIN_NAV: NavItem[] = [
   { label: "Games", href: "/" },
+  { label: "Events", href: "/events" },
   { label: "Leaderboards", href: "/leaderboards" },
   { label: "Friends", href: "/friends" },
   { label: "Messages", href: "/messages" },
-  { label: "Events", href: "/events" },
 ];
 
 /** Account destinations shown at the bottom of the sidebar. */
