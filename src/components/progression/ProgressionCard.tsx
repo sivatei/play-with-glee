@@ -23,9 +23,17 @@ export function ProgressionCard({
   const unlockedAchSet = new Set(
     progression.unlockedAchievements.map((a) => a.key),
   );
-  const connectFourRating = progression.gameRatings.find(
-    (r) => r.gameSlug === "connect-four",
-  );
+  const ratedGames = progression.gameRatings.filter((r) => r.matchesPlayed > 0);
+  const overallRating =
+    ratedGames.length > 0
+      ? Math.round(
+          ratedGames.reduce((sum, r) => sum + r.rating, 0) / ratedGames.length,
+        )
+      : 1000;
+  const totalWins = ratedGames.reduce((sum, r) => sum + r.wins, 0);
+  const totalLosses = ratedGames.reduce((sum, r) => sum + r.losses, 0);
+  const totalDraws = ratedGames.reduce((sum, r) => sum + r.draws, 0);
+  const overallTier = getSeasonalTier(overallRating);
 
   return (
     <div className="space-y-8">
@@ -69,23 +77,20 @@ export function ProgressionCard({
             <div className="flex items-center gap-2">
               <Trophy className="h-5 w-5 text-secondary" aria-hidden="true" />
               <h2 className="font-display text-base font-extrabold text-ink">
-                Connect Four Rating
+                Overall Rating
               </h2>
             </div>
-            <Badge tone={getSeasonalTier(connectFourRating?.rating ?? 1000).tone}>
-              <TierBadgeIcon
-                tierName={getSeasonalTier(connectFourRating?.rating ?? 1000).name}
-                className="h-4 w-5"
-              />
-              {getSeasonalTier(connectFourRating?.rating ?? 1000).name}
+            <Badge tone={overallTier.tone}>
+              <TierBadgeIcon tierName={overallTier.name} className="h-4 w-5" />
+              {overallTier.name}
             </Badge>
           </div>
           <p className="font-display text-3xl font-extrabold text-secondary">
-            {connectFourRating?.rating ?? 1000}
+            {overallRating}
           </p>
           <p className="text-xs text-muted">
-            {connectFourRating
-              ? `${connectFourRating.wins}W · ${connectFourRating.losses}L · ${connectFourRating.draws}D (separate from points)`
+            {ratedGames.length > 0
+              ? `${totalWins}W · ${totalLosses}L · ${totalDraws}D across ${ratedGames.length} ${ratedGames.length === 1 ? "game" : "games"}`
               : "Unranked yet · Play a 1v1 multiplayer match"}
           </p>
         </Card>
