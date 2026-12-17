@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { UserPlus } from "lucide-react";
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import type { SocialPlayerSummary } from "@/types/social";
@@ -72,17 +71,27 @@ export function InviteFriendBar({ roomCode }: { roomCode: string }) {
               className="inline-flex items-center gap-2 rounded-full border border-line bg-surface-soft/70 py-1 pr-1.5 pl-3 text-xs"
             >
               <span className="font-semibold text-ink">{friend.username}</span>
-              <Badge
-                tone={
+              <span
+                className={`inline-flex items-center gap-1 text-[11px] font-semibold ${
                   friend.presence === "Online"
-                    ? "secondary"
+                    ? "text-emerald-600 dark:text-emerald-400"
                     : friend.presence === "In-Game"
-                      ? "primary"
-                      : "neutral"
-                }
+                      ? "text-secondary"
+                      : "text-muted/65"
+                }`}
               >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    friend.presence === "Online"
+                      ? "bg-emerald-500"
+                      : friend.presence === "In-Game"
+                        ? "bg-secondary"
+                        : "bg-muted/45"
+                  }`}
+                  aria-hidden="true"
+                />
                 {friend.presence}
-              </Badge>
+              </span>
               <Button
                 type="button"
                 variant="outline"

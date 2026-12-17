@@ -13,10 +13,16 @@ import {
   RotateCcw,
   Smile,
 } from "lucide-react";
+import { GameIcon } from "@/components/games/GameIcon";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { PlayerAvatar } from "@/components/ui/PlayerAvatar";
+import {
+  GAMES_CATALOG,
+  getGameBySlug,
+  isPlayable,
+} from "@/lib/games-catalog";
 import { COLS, getAvailableRow } from "@/lib/games/connect-four";
 import { QUICK_REACTIONS, type RoomSnapshot } from "@/types/multiplayer";
 import { InviteFriendBar } from "./InviteFriendBar";
@@ -157,6 +163,31 @@ export function RoomClient({
     router.refresh();
   }
 
+  async function handleGameChange(nextSlug: string) {
+    setError(null);
+    setBusyAction(true);
+    try {
+      const res = await fetch(`/api/rooms/${code}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ gameSlug: nextSlug }),
+      });
+      const data = (await res.json()) as {
+        room?: RoomSnapshot;
+        error?: string;
+      };
+      if (!res.ok || !data.room) {
+        setError(data.error ?? "Could not change game.");
+        return;
+      }
+      setRoom(data.room);
+    } catch {
+      setError("Network error while changing game.");
+    } finally {
+      setBusyAction(false);
+    }
+  }
+
   if (!room || room.status === "closed") {
     return (
       <Card className="mx-auto max-w-lg space-y-4">
@@ -175,9 +206,15 @@ export function RoomClient({
   }
 
   const isHost = room.hostUserId === currentUserId;
+  const multiplayerGames = GAMES_CATALOG.filter((g) =>
+    g.modes.some((m) => m !== "Solo"),
+  );
+  const selectedGame = getGameBySlug(room.gameSlug);
+  const selectedGamePlayable = selectedGame ? isPlayable(selectedGame) : true;
   const canHostStart =
     isHost &&
     room.status === "lobby" &&
+    selectedGamePlayable &&
     room.players.length === 2 &&
     room.players.every((p) => p.userId === currentUserId || p.isReady);
 
@@ -205,7 +242,9 @@ export function RoomClient({
                   ? "Public Matchmaking"
                   : "Private Room"}
               </Badge>
-              <Badge tone="indigo">Connect Four</Badge>
+              <Badge tone="indigo">
+                {selectedGame?.title ?? "Connect Four"}
+              </Badge>
               {isSpectator ? (
                 <Badge tone="indigo">Spectating Live</Badge>
               ) : null}
@@ -441,47 +480,78 @@ export function RoomClient({
 
       {/* Lobby Controls */}
       {room.status === "lobby" && me ? (
-        <Card className="flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-1">
-            <h2 className="font-display text-lg font-extrabold text-ink">
-              Waiting in Lobby
-            </h2>
-            <p className="text-sm text-muted">
-              {room.players.length < 2
-                ? "Invite a friend with the room code or link above."
-                : isHost
-                  ? canHostStart
-                    ? "Both players are ready — start the match!"
-                    : "Waiting for the other player to mark Ready."
-                  : me.isReady
-                    ? "You are Ready! Waiting for host to start."
-                    : "Click Ready when you are set to play."}
-            </p>
-          </div>
+        <Card className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <GameIcon slug={room.gameSlug} size="sm" />
+              <div className="space-y-0.5">
+                <h2 className="font-display text-lg font-extrabold text-ink">
+                  Waiting in Lobby
+                </h2>
+                <p className="text-sm text-muted">
+                  {!selectedGamePlayable
+                    ? `${selectedGame?.title ?? "This game"} is coming soon — select Connect Four to start.`
+                    : room.players.length < 2
+                      ? "Invite a friend with the room code or link above."
+                      : isHost
+                        ? canHostStart
+                          ? "Both players are ready — start the match!"
+                          : "Waiting for the other player to mark Ready."
+                        : me.isReady
+                          ? "You are Ready! Waiting for host to start."
+                          : "Click Ready when you are set to play."}
+                </p>
+              </div>
+            </div>
 
-          <div className="flex flex-wrap gap-3">
-            {!isHost ? (
-              <Button
-                type="button"
-                variant={me.isReady ? "outline" : "secondary"}
-                disabled={busyAction}
-                onClick={() => callRoomAction("ready")}
-              >
-                {me.isReady ? "Unready" : "Ready Up"}
-              </Button>
-            ) : null}
+            <div className="flex flex-wrap items-center gap-3">
+              {isHost && room.roomType === "private" ? (
+                <div className="flex items-center gap-2">
+                  <label
+                    htmlFor="lobby-game-select"
+                    className="text-xs font-semibold text-muted"
+                  >
+                    Game
+                  </label>
+                  <select
+                    id="lobby-game-select"
+                    value={room.gameSlug}
+                    disabled={busyAction}
+                    onChange={(e) => void handleGameChange(e.target.value)}
+                    className="rounded-xl border border-line bg-canvas px-3 py-2 text-xs font-semibold text-ink outline-none focus:border-primary sm:text-sm"
+                  >
+                    {multiplayerGames.map((g) => (
+                      <option key={g.slug} value={g.slug}>
+                        {isPlayable(g) ? g.title : `${g.title} (Coming soon)`}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ) : null}
 
-            {isHost ? (
-              <Button
-                type="button"
-                variant="primary"
-                disabled={!canHostStart || busyAction}
-                onClick={() => callRoomAction("start")}
-              >
-                <Play className="h-4 w-4" aria-hidden="true" />
-                Start Match
-              </Button>
-            ) : null}
+              {!isHost ? (
+                <Button
+                  type="button"
+                  variant={me.isReady ? "outline" : "secondary"}
+                  disabled={busyAction}
+                  onClick={() => callRoomAction("ready")}
+                >
+                  {me.isReady ? "Unready" : "Ready Up"}
+                </Button>
+              ) : null}
+
+              {isHost ? (
+                <Button
+                  type="button"
+                  variant="primary"
+                  disabled={!canHostStart || busyAction}
+                  onClick={() => callRoomAction("start")}
+                >
+                  <Play className="h-4 w-4" aria-hidden="true" />
+                  Start Match
+                </Button>
+              ) : null}
+            </div>
           </div>
         </Card>
       ) : null}
