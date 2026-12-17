@@ -61,7 +61,7 @@ export function GameModeRows({ game }: { game: GameDefinition }) {
                 </HostRoomButton>
               ) : mode === "Public Matchmaking" ? (
                 <Button
-                  href="/matchmaking"
+                  href={`/matchmaking?game=${game.slug}`}
                   variant="outline"
                   size="sm"
                   className="w-full whitespace-nowrap"

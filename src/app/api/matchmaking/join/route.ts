@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSql } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/session";
+import { getGameBySlug } from "@/lib/games-catalog";
 import {
   createInitialBoardState,
   generateRoomCode,
@@ -16,8 +17,11 @@ export async function POST(request: Request) {
     const body = (await request.json().catch(() => ({}))) as {
       gameSlug?: string;
     };
+    const requested = getGameBySlug((body.gameSlug ?? "").trim());
     const gameSlug =
-      body.gameSlug === "connect-four" ? "connect-four" : "connect-four";
+      requested && requested.modes.includes("Public Matchmaking")
+        ? requested.slug
+        : "connect-four";
     const sql = getSql();
 
     // Remove stale unmatched queue entries (> 30s without heartbeat)

@@ -119,13 +119,6 @@ export function EventsClient() {
                 </div>
                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                   {list.map((ev) => {
-                    const gameLabel =
-                      ev.gameSlug === "sudoku"
-                        ? "Sudoku"
-                        : ev.gameSlug === "reaction-speed"
-                          ? "Reaction Speed"
-                          : "Connect Four";
-
                     return (
                       <Card
                         key={ev.id}
@@ -160,7 +153,7 @@ export function EventsClient() {
                             size="sm"
                           >
                             <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                            Play {gameLabel}
+                            Play
                           </Button>
 
                           {ev.claimed ? (

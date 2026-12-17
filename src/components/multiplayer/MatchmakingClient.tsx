@@ -8,9 +8,26 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { GameIcon } from "@/components/games/GameIcon";
 import { formatDuration } from "@/components/games/GameShell";
+import { GAMES_CATALOG, getGameBySlug } from "@/lib/games-catalog";
 
-export function MatchmakingClient() {
+const MATCHMAKING_GAMES = GAMES_CATALOG.filter((g) =>
+  g.modes.includes("Public Matchmaking"),
+);
+
+export function MatchmakingClient({
+  initialGameSlug,
+}: {
+  initialGameSlug?: string;
+}) {
   const router = useRouter();
+  const initialValid =
+    initialGameSlug &&
+    MATCHMAKING_GAMES.some((g) => g.slug === initialGameSlug)
+      ? initialGameSlug
+      : "connect-four";
+  const [selectedSlug, setSelectedSlug] = useState(initialValid);
+  const selectedGame =
+    getGameBySlug(selectedSlug) ?? MATCHMAKING_GAMES[0];
   const [searching, setSearching] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -56,7 +73,7 @@ export function MatchmakingClient() {
       const res = await fetch("/api/matchmaking/join", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ gameSlug: "connect-four" }),
+        body: JSON.stringify({ gameSlug: selectedGame.slug }),
       });
       const data = (await res.json()) as {
         status?: string;
@@ -100,16 +117,40 @@ export function MatchmakingClient() {
       ) : null}
 
       <Card className="max-w-xl space-y-6">
+        <div className="space-y-2">
+          <p className="text-xs font-bold uppercase tracking-wide text-muted">
+            Select Game
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {MATCHMAKING_GAMES.map((g) => (
+              <button
+                key={g.slug}
+                type="button"
+                disabled={searching}
+                onClick={() => setSelectedSlug(g.slug)}
+                className={`inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                  selectedSlug === g.slug
+                    ? "border-primary bg-primary/15 text-primary"
+                    : "border-line bg-surface-soft/70 text-muted hover:text-ink"
+                }`}
+              >
+                <GameIcon slug={g.slug} size="sm" />
+                {g.title}
+              </button>
+            ))}
+          </div>
+        </div>
+
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <GameIcon slug="connect-four" size="md" />
+            <GameIcon slug={selectedGame.slug} size="md" />
             <div className="space-y-1">
-              <Badge tone="primary">1v1 Multiplayer</Badge>
+              <Badge tone="primary">Public Matchmaking</Badge>
               <h2 className="font-display text-2xl font-extrabold text-ink">
-                Connect Four
+                {selectedGame.title}
               </h2>
               <p className="text-sm text-muted">
-                2 players · 1v1
+                {selectedGame.playersLabel}
               </p>
             </div>
           </div>
