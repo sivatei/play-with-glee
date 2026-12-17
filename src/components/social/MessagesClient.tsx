@@ -260,9 +260,9 @@ function MessagesInner({
                         : "border-line bg-surface-soft/50 hover:border-primary/40"
                     }`}
                   >
-                    <div className="flex items-center gap-2.5 overflow-hidden">
+                    <div className="flex min-w-0 flex-1 items-center gap-2.5">
                       <PlayerAvatar avatarId={conv.friend.avatarId} size="sm" />
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <p className="truncate font-display text-sm font-extrabold text-ink">
                           {conv.friend.username}
                         </p>
@@ -273,10 +273,11 @@ function MessagesInner({
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-1">
                       {conv.lastMessageAt ? (
-                        <span className="text-[10px] font-medium text-muted">
+                        <span className="text-[11px] font-medium text-muted">
                           {new Date(conv.lastMessageAt).toLocaleTimeString([], {
-                            hour: "numeric",
+                            hour: "2-digit",
                             minute: "2-digit",
+                            hour12: false,
                           })}
                         </span>
                       ) : null}
@@ -389,8 +390,9 @@ function MessagesInner({
                             }`}
                           >
                             {new Date(msg.createdAt).toLocaleTimeString([], {
-                              hour: "numeric",
+                              hour: "2-digit",
                               minute: "2-digit",
+                              hour12: false,
                             })}
                           </span>
                         </div>
