@@ -271,9 +271,19 @@ function MessagesInner({
                         </p>
                       </div>
                     </div>
-                    {conv.unreadCount > 0 ? (
-                      <Badge tone="primary">{conv.unreadCount}</Badge>
-                    ) : null}
+                    <div className="flex shrink-0 flex-col items-end gap-1">
+                      {conv.lastMessageAt ? (
+                        <span className="text-[10px] font-medium text-muted">
+                          {new Date(conv.lastMessageAt).toLocaleTimeString([], {
+                            hour: "numeric",
+                            minute: "2-digit",
+                          })}
+                        </span>
+                      ) : null}
+                      {conv.unreadCount > 0 ? (
+                        <Badge tone="primary">{conv.unreadCount}</Badge>
+                      ) : null}
+                    </div>
                   </button>
                 );
               })}
@@ -366,15 +376,15 @@ function MessagesInner({
                         className={`flex ${isMine ? "justify-end" : "justify-start"}`}
                       >
                         <div
-                          className={`max-w-[80%] rounded-2xl px-4 py-2 text-sm transition-opacity ${
+                          className={`flex max-w-[80%] flex-wrap items-end gap-x-2 gap-y-0.5 rounded-2xl px-3.5 py-2 text-sm transition-opacity ${
                             isMine
                               ? "bg-primary text-white"
                               : "border border-line bg-surface-soft text-ink"
                           } ${isPending ? "opacity-75" : ""}`}
                         >
-                          <p>{msg.body}</p>
-                          <p
-                            className={`mt-1 text-right text-[10px] ${
+                          <span className="break-words">{msg.body}</span>
+                          <span
+                            className={`ml-auto shrink-0 text-[10px] leading-none ${
                               isMine ? "text-white/75" : "text-muted"
                             }`}
                           >
@@ -382,7 +392,7 @@ function MessagesInner({
                               hour: "numeric",
                               minute: "2-digit",
                             })}
-                          </p>
+                          </span>
                         </div>
                       </div>
                     );
