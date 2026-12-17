@@ -8,23 +8,23 @@ const TITLE_STYLES: Record<
   }
 > = {
   Newcomer: {
-    wrapper: "bg-emerald-600 text-white border-emerald-700",
+    wrapper: "bg-[#2F6F58] text-white border-[#245745]",
     icon: "sprout",
   },
   "Puzzle Solver": {
-    wrapper: "bg-rose-600 text-white border-rose-700",
+    wrapper: "bg-[#A84A4A] text-white border-[#8C3B3B]",
     icon: "puzzle",
   },
   "Connect Ace": {
-    wrapper: "bg-sky-600 text-white border-sky-700",
+    wrapper: "bg-[#37618F] text-white border-[#2B4D73]",
     icon: "zap",
   },
   "Community Star": {
-    wrapper: "bg-amber-500 text-white border-amber-600",
+    wrapper: "bg-[#9F6F24] text-white border-[#82591B]",
     icon: "star",
   },
   "Season 1 Challenger": {
-    wrapper: "bg-violet-600 text-white border-violet-700",
+    wrapper: "bg-[#4B448C] text-white border-[#3B3573]",
     icon: "crown",
   },
 };
@@ -53,7 +53,7 @@ function TitleIcon({
 
 export function PlayerTitleTag({ title }: { title: string }) {
   const style = TITLE_STYLES[title] ?? {
-    wrapper: "bg-indigo-600 text-white border-indigo-700",
+    wrapper: "bg-[#4C5570] text-white border-[#3C445C]",
     icon: "sparkles" as const,
   };
 
