@@ -67,6 +67,7 @@ export function EventsClient() {
     setFeedback(
       `Claimed +${data.bonusPoints} Platform Points & Season 1 Challenger cosmetics!`,
     );
+    window.dispatchEvent(new Event("glee:badges-refresh"));
     await loadData();
   }
 
@@ -140,9 +141,7 @@ export function EventsClient() {
                                 {ev.seasonTag}
                               </Badge>
                             </div>
-                            <span className="rounded-lg bg-amber-500/15 px-2.5 py-1 font-display text-xs font-extrabold text-amber-600 dark:text-amber-400">
-                              +{ev.bonusPoints} PTS
-                            </span>
+                            <Badge tone="amber">+{ev.bonusPoints} pts</Badge>
                           </div>
                           <div className="space-y-1">
                             <h3 className="font-display text-lg font-extrabold text-ink">
@@ -165,10 +164,10 @@ export function EventsClient() {
                           </Button>
 
                           {ev.claimed ? (
-                            <span className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white">
+                            <Badge tone="secondary">
                               <Check className="h-3.5 w-3.5" aria-hidden="true" />
                               Claimed
-                            </span>
+                            </Badge>
                           ) : ev.eligible ? (
                             <Button
                               type="button"

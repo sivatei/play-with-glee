@@ -62,12 +62,14 @@ interface SocialBadges {
   friendRequests: number;
   unreadMessages: number;
   unreadNotifications: number;
+  claimableEvents: number;
 }
 
 const EMPTY_BADGES: SocialBadges = {
   friendRequests: 0,
   unreadMessages: 0,
   unreadNotifications: 0,
+  claimableEvents: 0,
 };
 
 function useSocialBadges(enabled: boolean): SocialBadges {
@@ -88,6 +90,7 @@ function useSocialBadges(enabled: boolean): SocialBadges {
             friendRequests: Number(data.friendRequests ?? 0),
             unreadMessages: Number(data.unreadMessages ?? 0),
             unreadNotifications: Number(data.unreadNotifications ?? 0),
+            claimableEvents: Number(data.claimableEvents ?? 0),
           });
         }
       } catch {
@@ -99,11 +102,13 @@ function useSocialBadges(enabled: boolean): SocialBadges {
     const timer = setInterval(() => void load(), 8000);
     const onFocus = () => void load();
     window.addEventListener("focus", onFocus);
+    window.addEventListener("glee:badges-refresh", onFocus);
 
     return () => {
       cancelled = true;
       clearInterval(timer);
       window.removeEventListener("focus", onFocus);
+      window.removeEventListener("glee:badges-refresh", onFocus);
     };
   }, [enabled, pathname]);
 
@@ -193,6 +198,7 @@ function SidebarContent({
     if (href === "/friends") return badges.friendRequests;
     if (href === "/messages") return badges.unreadMessages;
     if (href === "/notifications") return badges.unreadNotifications;
+    if (href === "/events") return badges.claimableEvents;
     return 0;
   }
 
