@@ -1,6 +1,6 @@
+import Link from "next/link";
+import { Ban, ChevronRight, HelpCircle } from "lucide-react";
 import { AccountSettingsCard } from "@/components/settings/AccountSettingsCard";
-import { BlockManagementCard } from "@/components/settings/BlockManagementCard";
-import { HelpAndFeedbackCard } from "@/components/settings/HelpAndFeedbackCard";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { Card } from "@/components/ui/Card";
 import { requireUser } from "@/lib/auth/session";
@@ -35,9 +35,57 @@ export default async function SettingsPage() {
         <ThemeToggle showLabel />
       </Card>
 
-      <BlockManagementCard />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Link href="/settings/blocked" className="group block">
+          <Card
+            interactive
+            className="flex h-full items-center justify-between gap-4"
+          >
+            <div className="flex items-center gap-3.5">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/12 text-primary">
+                <Ban className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="font-display text-base font-bold text-ink">
+                  Block Management
+                </h2>
+                <p className="text-xs text-muted">
+                  View and unblock blocked players
+                </p>
+              </div>
+            </div>
+            <ChevronRight
+              className="h-5 w-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+              aria-hidden="true"
+            />
+          </Card>
+        </Link>
 
-      <HelpAndFeedbackCard />
+        <Link href="/settings/help" className="group block">
+          <Card
+            interactive
+            className="flex h-full items-center justify-between gap-4"
+          >
+            <div className="flex items-center gap-3.5">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/12 text-primary">
+                <HelpCircle className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="font-display text-base font-bold text-ink">
+                  Help &amp; Feedback
+                </h2>
+                <p className="text-xs text-muted">
+                  FAQ, bug reports, and suggestions
+                </p>
+              </div>
+            </div>
+            <ChevronRight
+              className="h-5 w-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+              aria-hidden="true"
+            />
+          </Card>
+        </Link>
+      </div>
     </div>
   );
 }
