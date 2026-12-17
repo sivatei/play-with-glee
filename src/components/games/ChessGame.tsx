@@ -13,19 +13,14 @@ import {
   type ChessColor,
   type ChessCoord,
   type ChessMove,
-  type ChessPiece,
   type ChessState,
 } from "@/lib/games/chess";
 import type { GameDefinition } from "@/types/games";
 import { GameShell } from "./GameShell";
 import { MatchResultCard } from "./MatchResultCard";
+import { ChessPieceSvg } from "./ChessPieceSvg";
 
 type PlayMode = "vs-bot" | "local-2p";
-
-const PIECE_GLYPHS: Record<ChessColor, Record<ChessPiece["type"], string>> = {
-  w: { k: "♔", q: "♕", r: "♖", b: "♗", n: "♘", p: "♙" },
-  b: { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" },
-};
 
 const PROMO_CHOICES: Array<{ type: "q" | "r" | "b" | "n"; label: string }> = [
   { type: "q", label: "Queen" },
@@ -248,14 +243,24 @@ export function ChessGame({ game }: { game: GameDefinition }) {
               </Badge>
               {inCheck ? <Badge tone="amber">Check!</Badge> : null}
             </div>
-            <div className="text-xs font-semibold text-muted">
-              Captured:{" "}
-              {state.capturedByWhite
-                .map((p) => PIECE_GLYPHS[p.color][p.type])
-                .join("")}{" "}
-              {state.capturedByBlack
-                .map((p) => PIECE_GLYPHS[p.color][p.type])
-                .join("")}
+            <div className="flex flex-wrap items-center gap-1 text-xs font-semibold text-muted">
+              <span>Captured:</span>
+              {state.capturedByWhite.map((p, idx) => (
+                <ChessPieceSvg
+                  key={`w-${idx}`}
+                  type={p.type}
+                  color={p.color}
+                  className="h-4 w-4"
+                />
+              ))}
+              {state.capturedByBlack.map((p, idx) => (
+                <ChessPieceSvg
+                  key={`b-${idx}`}
+                  type={p.type}
+                  color={p.color}
+                  className="h-4 w-4"
+                />
+              ))}
             </div>
           </div>
 
@@ -278,7 +283,12 @@ export function ChessGame({ game }: { game: GameDefinition }) {
                       variant="primary"
                       onClick={() => commitMove(move)}
                     >
-                      {PIECE_GLYPHS[state.turn][choice.type]} {choice.label}
+                      <ChessPieceSvg
+                        type={choice.type}
+                        color={state.turn}
+                        className="h-5 w-5"
+                      />
+                      {choice.label}
                     </Button>
                   );
                 })}
@@ -328,15 +338,11 @@ export function ChessGame({ game }: { game: GameDefinition }) {
                       <span className="pointer-events-none absolute inset-1 rounded-full border-2 border-emerald-500" />
                     ) : null}
                     {piece ? (
-                      <span
-                        className={`select-none leading-none ${
-                          piece.color === "w"
-                            ? "text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.75)]"
-                            : "text-slate-950"
-                        }`}
-                      >
-                        {PIECE_GLYPHS[piece.color][piece.type]}
-                      </span>
+                      <ChessPieceSvg
+                        type={piece.type}
+                        color={piece.color}
+                        className="h-[82%] w-[82%]"
+                      />
                     ) : null}
                   </button>
                 );
