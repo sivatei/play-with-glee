@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { Check, Eye, Sparkles } from "lucide-react";
+import { Check, Eye, Lock, Play, Sparkles } from "lucide-react";
+import { GameIcon } from "@/components/games/GameIcon";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -127,51 +128,65 @@ export function EventsClient() {
                     return (
                       <Card
                         key={ev.id}
-                        className="flex flex-col justify-between gap-4 p-5"
+                        className="flex flex-col justify-between gap-4 border-line bg-surface p-5 shadow-sm transition hover:border-primary/40"
                       >
-                        <div className="space-y-1.5">
+                        <div className="space-y-3">
                           <div className="flex items-center justify-between gap-2">
-                            <Badge
-                              tone={period === "Daily" ? "indigo" : "secondary"}
-                            >
-                              {ev.seasonTag}
-                            </Badge>
-                            <Badge tone="amber">+{ev.bonusPoints} pts</Badge>
+                            <div className="flex items-center gap-2">
+                              <GameIcon slug={ev.gameSlug} size="sm" />
+                              <Badge
+                                tone={period === "Daily" ? "primary" : "secondary"}
+                              >
+                                {ev.seasonTag}
+                              </Badge>
+                            </div>
+                            <span className="rounded-lg bg-amber-500/15 px-2.5 py-1 font-display text-xs font-extrabold text-amber-600 dark:text-amber-400">
+                              +{ev.bonusPoints} PTS
+                            </span>
                           </div>
-                          <h3 className="font-display text-lg font-extrabold text-ink">
-                            {ev.title}
-                          </h3>
-                          <p className="text-xs text-muted">{ev.description}</p>
+                          <div className="space-y-1">
+                            <h3 className="font-display text-lg font-extrabold text-ink">
+                              {ev.title}
+                            </h3>
+                            <p className="text-xs leading-relaxed text-muted">
+                              {ev.description}
+                            </p>
+                          </div>
                         </div>
 
-                        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-line pt-3.5">
                           <Button
                             href={`/play/${ev.gameSlug}`}
-                            variant="outline"
+                            variant="primary"
                             size="sm"
                           >
+                            <Play className="h-3.5 w-3.5" aria-hidden="true" />
                             Play {gameLabel}
                           </Button>
 
                           {ev.claimed ? (
-                            <Badge tone="secondary">
+                            <span className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white">
                               <Check className="h-3.5 w-3.5" aria-hidden="true" />
                               Claimed
-                            </Badge>
-                          ) : (
+                            </span>
+                          ) : ev.eligible ? (
                             <Button
                               type="button"
-                              variant={ev.eligible ? "primary" : "ghost"}
+                              variant="secondary"
                               size="sm"
-                              disabled={!ev.eligible}
                               onClick={() => handleClaim(ev.id)}
                             >
                               <Sparkles
                                 className="h-3.5 w-3.5"
                                 aria-hidden="true"
                               />
-                              {ev.eligible ? "Claim" : "Locked"}
+                              Claim Reward
                             </Button>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface-soft px-3 py-1.5 text-xs font-semibold text-muted">
+                              <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                              Locked
+                            </span>
                           )}
                         </div>
                       </Card>
