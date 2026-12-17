@@ -14,6 +14,7 @@ import {
   Shield,
 } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { PlayerTitleTag } from "@/components/progression/PlayerTitleTag";
 import {
   CosmeticWardrobe,
   ProgressionCard,
@@ -333,7 +334,7 @@ export function ProfileEditor({
                 <h1 className="max-w-full break-words font-display text-2xl font-extrabold text-ink sm:text-3xl">
                   {profile.username}
                 </h1>
-                <Badge tone="indigo">{progression.equippedTitle}</Badge>
+                <PlayerTitleTag title={progression.equippedTitle} />
                 <button
                   type="button"
                   onClick={handleCopyPlayerId}

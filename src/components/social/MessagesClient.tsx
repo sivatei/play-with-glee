@@ -373,6 +373,16 @@ function MessagesInner({
                           } ${isPending ? "opacity-75" : ""}`}
                         >
                           <p>{msg.body}</p>
+                          <p
+                            className={`mt-1 text-right text-[10px] ${
+                              isMine ? "text-white/75" : "text-muted"
+                            }`}
+                          >
+                            {new Date(msg.createdAt).toLocaleTimeString([], {
+                              hour: "numeric",
+                              minute: "2-digit",
+                            })}
+                          </p>
                         </div>
                       </div>
                     );

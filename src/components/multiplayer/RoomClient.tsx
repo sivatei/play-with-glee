@@ -370,21 +370,53 @@ export function RoomClient({
                 </Link>
 
                 <div className="flex shrink-0 items-center justify-between gap-2 border-t border-line/60 pt-2.5 sm:flex-col sm:items-end sm:gap-1 sm:border-t-0 sm:pt-0">
-                  <span
-                    className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
-                      player.connected
-                        ? "text-emerald-600 dark:text-emerald-400"
-                        : "text-muted/65"
-                    }`}
-                  >
+                  {room.status === "finished" ? (
+                    room.state.isDraw ? (
+                      <span className="inline-flex items-center rounded-full bg-amber/15 px-3 py-0.5 text-xs font-extrabold text-amber">
+                        Draw
+                      </span>
+                    ) : room.players.length <= 2 ? (
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-xs font-extrabold ${
+                          room.state.winnerUserId === player.userId
+                            ? "bg-emerald-500 text-white"
+                            : "bg-surface-soft text-muted"
+                        }`}
+                      >
+                        {room.state.winnerUserId === player.userId
+                          ? "Win"
+                          : "Lose"}
+                      </span>
+                    ) : (
+                      <span
+                        className={`inline-flex h-7 w-7 items-center justify-center rounded-full font-display text-xs font-extrabold ${
+                          room.state.winnerUserId === player.userId
+                            ? "bg-amber-500 text-white"
+                            : player.seat === 2
+                              ? "bg-slate-400 text-white"
+                              : "bg-orange-600 text-white"
+                        }`}
+                      >
+                        #{room.state.winnerUserId === player.userId ? 1 : player.seat}
+                      </span>
+                    )
+                  ) : (
                     <span
-                      className={`h-2 w-2 rounded-full ${
-                        player.connected ? "bg-emerald-500" : "bg-muted/45"
+                      className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
+                        player.connected
+                          ? "text-emerald-600 dark:text-emerald-400"
+                          : "text-muted/65"
                       }`}
-                      aria-hidden="true"
-                    />
-                    {player.connected ? "Online" : "Offline"}
-                  </span>
+                    >
+                      <span
+                        className={`h-2 w-2 rounded-full ${
+                          player.connected ? "bg-emerald-500" : "bg-muted/45"
+                        }`}
+                        aria-hidden="true"
+                      />
+                      {player.connected ? "Online" : "Offline"}
+                    </span>
+                  )}
                   {room.status === "lobby" ? (
                     <span
                       className={`text-xs font-bold ${
@@ -469,29 +501,29 @@ export function RoomClient({
             {room.status === "finished" ? (
               <div className="rounded-2xl border border-primary/35 bg-surface-soft/80 p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Badge
-                    tone={
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 font-display text-sm font-extrabold ${
                       room.state.isDraw
-                        ? "amber"
+                        ? "bg-amber/20 text-amber"
                         : isSpectator
-                          ? "indigo"
+                          ? "bg-indigo/15 text-indigo"
                           : room.state.winnerUserId === currentUserId
-                            ? "secondary"
-                            : "primary"
-                    }
+                            ? "bg-emerald-500 text-white"
+                            : "bg-surface text-muted border border-line"
+                    }`}
                   >
                     {room.state.isDraw
                       ? "Draw Game"
                       : isSpectator
-                        ? `${
+                        ? `#1 ${
                             room.players.find(
                               (p) => p.userId === room.state.winnerUserId,
                             )?.username ?? "Winner"
                           } Won`
                         : room.state.winnerUserId === currentUserId
-                          ? "You Won!"
-                          : "Opponent Won"}
-                  </Badge>
+                          ? "You Win!"
+                          : "You Lose"}
+                  </span>
                   <span className="text-xs font-semibold text-muted">
                     Total Moves: {room.state.movesCount}
                   </span>

@@ -5,8 +5,8 @@ import {
   CopyPlayerIdButton,
   PlayerProfileActions,
 } from "@/components/profile/PlayerProfileActions";
+import { PlayerTitleTag } from "@/components/progression/PlayerTitleTag";
 import { ProgressionCard } from "@/components/progression/ProgressionCard";
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { PlayerAvatar } from "@/components/ui/PlayerAvatar";
@@ -130,9 +130,7 @@ export default async function PublicPlayerProfilePage({
                 <h1 className="max-w-full break-words font-display text-2xl font-extrabold text-ink sm:text-3xl">
                   {row.username}
                 </h1>
-                <Badge tone="indigo">
-                  {row.equipped_title || "Newcomer"}
-                </Badge>
+                <PlayerTitleTag title={row.equipped_title || "Newcomer"} />
                 <CopyPlayerIdButton playerId={row.player_id} />
               </div>
               {canViewFull ? (

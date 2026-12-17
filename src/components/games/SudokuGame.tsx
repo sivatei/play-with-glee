@@ -23,8 +23,11 @@ interface SavedSudokuDraft {
   notes: number[][][];
   movesCount: number;
   mistakes: number;
+  hintsUsed?: number;
   elapsedSeconds: number;
 }
+
+const MAX_HINTS = 3;
 
 function createEmptyNotes(): number[][][] {
   return Array.from({ length: 9 }, () =>
@@ -45,6 +48,7 @@ export function SudokuGame({ game }: { game: GameDefinition }) {
   const [notesMode, setNotesMode] = useState(false);
   const [movesCount, setMovesCount] = useState(0);
   const [mistakes, setMistakes] = useState(0);
+  const [hintsUsed, setHintsUsed] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [solved, setSolved] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
@@ -74,6 +78,7 @@ export function SudokuGame({ game }: { game: GameDefinition }) {
       setNotesMode(false);
       setMovesCount(0);
       setMistakes(0);
+      setHintsUsed(0);
       setElapsedSeconds(0);
       setSolved(false);
       setIsPaused(false);
@@ -95,6 +100,7 @@ export function SudokuGame({ game }: { game: GameDefinition }) {
     setNotes(saved.notes);
     setMovesCount(saved.movesCount);
     setMistakes(saved.mistakes ?? 0);
+    setHintsUsed(saved.hintsUsed ?? 0);
     setElapsedSeconds(saved.elapsedSeconds);
     setResumeDismissed(true);
     setIsPaused(false);
@@ -121,10 +127,11 @@ export function SudokuGame({ game }: { game: GameDefinition }) {
         notes,
         movesCount,
         mistakes,
+        hintsUsed,
         elapsedSeconds,
       });
     }
-  }, [board, clear, difficulty, elapsedSeconds, mistakes, movesCount, notes, puzzleData, save, solved]);
+  }, [board, clear, difficulty, elapsedSeconds, hintsUsed, mistakes, movesCount, notes, puzzleData, save, solved]);
 
   const persistCompletion = useCallback(
     async (finalSeconds: number, finalMoves: number, diff: SudokuDifficulty) => {
@@ -207,11 +214,25 @@ export function SudokuGame({ game }: { game: GameDefinition }) {
   );
 
   const handleHint = useCallback(() => {
-    if (solved || !selected) return;
+    if (solved || effectivelyPaused || !selected || hintsUsed >= MAX_HINTS) {
+      return;
+    }
     const [r, c] = selected;
-    if (puzzleData.given[r][c]) return;
+    if (puzzleData.given[r][c] || board[r][c] === puzzleData.solution[r][c]) {
+      return;
+    }
+    setHintsUsed((prev) => prev + 1);
     placeNumber(puzzleData.solution[r][c]);
-  }, [placeNumber, puzzleData.given, puzzleData.solution, selected, solved]);
+  }, [
+    board,
+    effectivelyPaused,
+    hintsUsed,
+    placeNumber,
+    puzzleData.given,
+    puzzleData.solution,
+    selected,
+    solved,
+  ]);
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -474,12 +495,12 @@ export function SudokuGame({ game }: { game: GameDefinition }) {
 
             <button
               type="button"
-              disabled={solved}
+              disabled={solved || hintsUsed >= MAX_HINTS}
               onClick={handleHint}
               className="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-line bg-surface px-3 py-2.5 text-xs font-semibold text-ink hover:bg-surface-soft disabled:opacity-50"
             >
               <Lightbulb className="h-3.5 w-3.5 text-amber" aria-hidden="true" />
-              Hint
+              Hint ({MAX_HINTS - hintsUsed})
             </button>
           </div>
         </Card>

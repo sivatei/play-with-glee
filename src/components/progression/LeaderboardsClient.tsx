@@ -6,6 +6,7 @@ import { Calendar, Gamepad2, Trophy, Users } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { PlayerTitleTag } from "@/components/progression/PlayerTitleTag";
 import { PlayerAvatar } from "@/components/ui/PlayerAvatar";
 import { GAMES_CATALOG, isPlayable } from "@/lib/games-catalog";
 import { getCosmeticByKey, type LeaderboardEntry } from "@/types/progression";
@@ -207,7 +208,7 @@ export function LeaderboardsClient() {
                           <span className="truncate font-display text-sm font-extrabold text-ink hover:underline sm:text-base">
                             {entry.username}
                           </span>
-                          <Badge tone="neutral">{entry.equippedTitle}</Badge>
+                          <PlayerTitleTag title={entry.equippedTitle} />
                           {isMe ? <Badge tone="primary">You</Badge> : null}
                         </div>
                         <p className="truncate text-xs text-muted">
