@@ -3,10 +3,22 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { CheckCheck } from "lucide-react";
+import { AchievementIcon } from "@/components/progression/AchievementIcon";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { ACHIEVEMENTS } from "@/types/progression";
 import type { NotificationItem } from "@/types/social";
+
+function parseAchievementNotification(title: string) {
+  if (!title.startsWith("Achievement Unlocked:")) return null;
+  const matched = ACHIEVEMENTS.find((a) => title.includes(a.title));
+  const cleanTitle = `Achievement Unlocked: ${matched ? matched.title : title.replace("Achievement Unlocked:", "").replace(/[\u{1F300}-\u{1FAFF}]/gu, "").trim()}`;
+  return {
+    achievementKey: matched?.key ?? "first_victory",
+    cleanTitle,
+  };
+}
 
 export function NotificationsClient() {
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
@@ -73,7 +85,9 @@ export function NotificationsClient() {
           </p>
         ) : (
           <div className="space-y-3">
-            {notifications.map((item) => (
+            {notifications.map((item) => {
+              const achInfo = parseAchievementNotification(item.title);
+              return (
               <div
                 key={item.id}
                 className={`flex flex-col justify-between gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center ${
@@ -82,33 +96,45 @@ export function NotificationsClient() {
                     : "border-primary/40 bg-primary/5"
                 }`}
               >
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <Badge
-                      tone={
-                        item.type === "room_invite"
-                          ? "primary"
-                          : item.type === "friend_accepted"
-                            ? "secondary"
-                            : "indigo"
-                      }
-                    >
-                      {item.type === "room_invite"
-                        ? "Room Invite"
-                        : item.type === "friend_accepted"
-                          ? "Friend Added"
-                          : "Friend Request"}
-                    </Badge>
-                    {!item.isRead ? (
-                      <span className="h-2 w-2 rounded-full bg-primary" />
+                <div className="flex items-start gap-3">
+                  {achInfo ? (
+                    <AchievementIcon
+                      achievementKey={achInfo.achievementKey}
+                      className="h-11 w-11 shrink-0"
+                    />
+                  ) : null}
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <Badge
+                        tone={
+                          achInfo
+                            ? "amber"
+                            : item.type === "room_invite"
+                              ? "primary"
+                              : item.type === "friend_accepted"
+                                ? "secondary"
+                                : "indigo"
+                        }
+                      >
+                        {achInfo
+                          ? "Achievement"
+                          : item.type === "room_invite"
+                            ? "Room Invite"
+                            : item.type === "friend_accepted"
+                              ? "Friend Added"
+                              : "Friend Request"}
+                      </Badge>
+                      {!item.isRead ? (
+                        <span className="h-2 w-2 rounded-full bg-primary" />
+                      ) : null}
+                    </div>
+                    <p className="font-display text-base font-extrabold text-ink">
+                      {achInfo ? achInfo.cleanTitle : item.title}
+                    </p>
+                    {item.body ? (
+                      <p className="text-xs text-muted">{item.body}</p>
                     ) : null}
                   </div>
-                  <p className="font-display text-base font-extrabold text-ink">
-                    {item.title}
-                  </p>
-                  {item.body ? (
-                    <p className="text-xs text-muted">{item.body}</p>
-                  ) : null}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
@@ -135,7 +161,8 @@ export function NotificationsClient() {
                   ) : null}
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </Card>

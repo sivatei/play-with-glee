@@ -14,22 +14,22 @@ const TITLE_STYLES: Record<
   },
   "Puzzle Solver": {
     wrapper:
-      "bg-gradient-to-r from-rose-500/15 to-orange-500/15 text-rose-700 dark:text-rose-300 border-rose-500/35",
+      "bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-500/35",
     icon: "puzzle",
   },
   "Connect Ace": {
     wrapper:
-      "bg-gradient-to-r from-sky-500/15 to-blue-600/15 text-sky-700 dark:text-sky-300 border-sky-500/35",
+      "bg-sky-500/12 text-sky-700 dark:text-sky-300 border-sky-500/35",
     icon: "zap",
   },
   "Community Star": {
     wrapper:
-      "bg-gradient-to-r from-amber-400/20 to-yellow-500/15 text-amber-800 dark:text-amber-300 border-amber-500/40",
+      "bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/40",
     icon: "star",
   },
   "Season 1 Challenger": {
     wrapper:
-      "bg-gradient-to-r from-violet-600/20 via-fuchsia-500/15 to-amber-500/20 text-violet-800 dark:text-amber-200 border-violet-500/45 shadow-xs",
+      "bg-violet-500/14 text-violet-700 dark:text-violet-300 border-violet-500/40",
     icon: "crown",
   },
 };

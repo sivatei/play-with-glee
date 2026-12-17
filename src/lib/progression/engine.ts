@@ -34,7 +34,7 @@ async function unlockAchievement(
     VALUES (
       ${userId},
       'achievement',
-      ${`Achievement Unlocked: ${def.emoji} ${def.title}`},
+      ${`Achievement Unlocked: ${def.title}`},
       ${`${def.description} (+${def.pointsReward} Platform Points)`},
       '/profile'
     )
