@@ -163,26 +163,29 @@ export function RoomClient({
     router.refresh();
   }
 
-  async function handleGameChange(nextSlug: string) {
+  async function updateLobbySettings(patch: {
+    gameSlug?: string;
+    maxPlayers?: number;
+  }) {
     setError(null);
     setBusyAction(true);
     try {
       const res = await fetch(`/api/rooms/${code}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ gameSlug: nextSlug }),
+        body: JSON.stringify(patch),
       });
       const data = (await res.json()) as {
         room?: RoomSnapshot;
         error?: string;
       };
       if (!res.ok || !data.room) {
-        setError(data.error ?? "Could not change game.");
+        setError(data.error ?? "Could not update lobby settings.");
         return;
       }
       setRoom(data.room);
     } catch {
-      setError("Network error while changing game.");
+      setError("Network error while updating lobby settings.");
     } finally {
       setBusyAction(false);
     }
@@ -211,11 +214,13 @@ export function RoomClient({
   );
   const selectedGame = getGameBySlug(room.gameSlug);
   const selectedGamePlayable = selectedGame ? isPlayable(selectedGame) : true;
+  const supportsGroup = selectedGame?.modes.includes("Multiplayer") ?? false;
+  const playerCountOptions = supportsGroup ? [2, 3, 4, 6, 8] : [2];
   const canHostStart =
     isHost &&
     room.status === "lobby" &&
     selectedGamePlayable &&
-    room.players.length === 2 &&
+    room.players.length >= 2 &&
     room.players.every((p) => p.userId === currentUserId || p.isReady);
 
   const winningKeySet = new Set<string>();
@@ -344,7 +349,8 @@ export function RoomClient({
 
       {/* Player Roster */}
       <div className="grid gap-4 sm:grid-cols-2">
-        {[1, 2].map((seatNum) => {
+        {Array.from({ length: room.maxPlayers }, (_, idx) => idx + 1).map(
+          (seatNum) => {
           const player = room.players.find((p) => p.seat === seatNum) ?? null;
           if (!player) {
             return (
@@ -506,27 +512,61 @@ export function RoomClient({
 
             <div className="flex flex-wrap items-center gap-3">
               {isHost && room.roomType === "private" ? (
-                <div className="flex items-center gap-2">
-                  <label
-                    htmlFor="lobby-game-select"
-                    className="text-xs font-semibold text-muted"
-                  >
-                    Game
-                  </label>
-                  <select
-                    id="lobby-game-select"
-                    value={room.gameSlug}
-                    disabled={busyAction}
-                    onChange={(e) => void handleGameChange(e.target.value)}
-                    className="rounded-xl border border-line bg-canvas px-3 py-2 text-xs font-semibold text-ink outline-none focus:border-primary sm:text-sm"
-                  >
-                    {multiplayerGames.map((g) => (
-                      <option key={g.slug} value={g.slug}>
-                        {isPlayable(g) ? g.title : `${g.title} (Coming soon)`}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <>
+                  <div className="flex items-center gap-2">
+                    <label
+                      htmlFor="lobby-game-select"
+                      className="text-xs font-semibold text-muted"
+                    >
+                      Game
+                    </label>
+                    <select
+                      id="lobby-game-select"
+                      value={room.gameSlug}
+                      disabled={busyAction}
+                      onChange={(e) =>
+                        void updateLobbySettings({ gameSlug: e.target.value })
+                      }
+                      className="rounded-xl border border-line bg-canvas px-3 py-2 text-xs font-semibold text-ink outline-none focus:border-primary sm:text-sm"
+                    >
+                      {multiplayerGames.map((g) => (
+                        <option key={g.slug} value={g.slug}>
+                          {isPlayable(g) ? g.title : `${g.title} (Coming soon)`}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <label
+                      htmlFor="lobby-players-select"
+                      className="text-xs font-semibold text-muted"
+                    >
+                      Players
+                    </label>
+                    <select
+                      id="lobby-players-select"
+                      value={room.maxPlayers}
+                      disabled={busyAction || !supportsGroup}
+                      onChange={(e) =>
+                        void updateLobbySettings({
+                          maxPlayers: Number(e.target.value),
+                        })
+                      }
+                      className="rounded-xl border border-line bg-canvas px-3 py-2 text-xs font-semibold text-ink outline-none focus:border-primary disabled:opacity-60 sm:text-sm"
+                    >
+                      {playerCountOptions.map((count) => (
+                        <option
+                          key={count}
+                          value={count}
+                          disabled={count < room.players.length}
+                        >
+                          {count} Players
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </>
               ) : null}
 
               {!isHost ? (
@@ -558,7 +598,7 @@ export function RoomClient({
 
       {room.roomType === "private" &&
       room.status === "lobby" &&
-      room.players.length < 2 &&
+      room.players.length < room.maxPlayers &&
       me ? (
         <InviteFriendBar roomCode={room.code} />
       ) : null}

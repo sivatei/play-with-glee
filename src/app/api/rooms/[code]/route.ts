@@ -44,16 +44,10 @@ export async function PATCH(
     }
 
     const { code } = await context.params;
-    const body = (await request.json()) as { gameSlug?: string };
-    const gameSlug = (body.gameSlug ?? "").trim();
-    const game = getGameBySlug(gameSlug);
-
-    if (!game || !game.modes.some((m) => m !== "Solo")) {
-      return NextResponse.json(
-        { error: "Please choose a valid multiplayer game." },
-        { status: 400 },
-      );
-    }
+    const body = (await request.json()) as {
+      gameSlug?: string;
+      maxPlayers?: number;
+    };
 
     const room = await getRoomSnapshot(code, user.id);
     if (!room) {
@@ -61,13 +55,40 @@ export async function PATCH(
     }
     if (room.hostUserId !== user.id) {
       return NextResponse.json(
-        { error: "Only the room host can change the game." },
+        { error: "Only the room host can update lobby settings." },
         { status: 403 },
       );
     }
     if (room.status !== "lobby") {
       return NextResponse.json(
-        { error: "Game can only be changed while in the lobby." },
+        { error: "Lobby settings can only be changed before the match starts." },
+        { status: 400 },
+      );
+    }
+
+    const nextSlug = (body.gameSlug ?? room.gameSlug).trim();
+    const game = getGameBySlug(nextSlug);
+    if (!game || !game.modes.some((m) => m !== "Solo")) {
+      return NextResponse.json(
+        { error: "Please choose a valid multiplayer game." },
+        { status: 400 },
+      );
+    }
+
+    const supportsGroup = game.modes.includes("Multiplayer");
+    const maxAllowed = supportsGroup ? 8 : 2;
+    const minAllowed = Math.max(2, room.players.length);
+
+    let nextMaxPlayers =
+      typeof body.maxPlayers === "number"
+        ? Math.floor(body.maxPlayers)
+        : room.maxPlayers;
+    if (nextMaxPlayers > maxAllowed) nextMaxPlayers = maxAllowed;
+    if (nextMaxPlayers < minAllowed) {
+      return NextResponse.json(
+        {
+          error: `At least ${minAllowed} players are already in this room.`,
+        },
         { status: 400 },
       );
     }
@@ -75,7 +96,10 @@ export async function PATCH(
     const sql = getSql();
     await sql`
       UPDATE rooms
-      SET game_slug = ${game.slug}, updated_at = NOW()
+      SET
+        game_slug = ${game.slug},
+        max_players = ${nextMaxPlayers},
+        updated_at = NOW()
       WHERE id = ${room.id}
     `;
 
