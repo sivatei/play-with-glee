@@ -546,14 +546,19 @@ export function RoomClient({
                     </label>
                     <select
                       id="lobby-players-select"
-                      value={room.maxPlayers}
+                      value={supportsGroup ? room.maxPlayers : 2}
                       disabled={busyAction || !supportsGroup}
+                      title={
+                        supportsGroup
+                          ? "Select max players"
+                          : "This game is 2 players only"
+                      }
                       onChange={(e) =>
                         void updateLobbySettings({
                           maxPlayers: Number(e.target.value),
                         })
                       }
-                      className="rounded-xl border border-line bg-canvas px-3 py-2 text-xs font-semibold text-ink outline-none focus:border-primary disabled:opacity-60 sm:text-sm"
+                      className="rounded-xl border border-line bg-canvas px-3 py-2 text-xs font-semibold text-ink outline-none focus:border-primary disabled:cursor-not-allowed disabled:bg-surface-soft disabled:text-muted disabled:opacity-70 sm:text-sm"
                     >
                       {playerCountOptions.map((count) => (
                         <option
