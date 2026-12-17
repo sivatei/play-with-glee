@@ -180,34 +180,47 @@ function GameArt({ slug }: { slug: string }) {
       return (
         <>
           <SoftAura />
-          <defs>
-            <clipPath id="chess-board-clip">
-              <rect x="17" y="17" width="66" height="66" rx="8" />
-            </clipPath>
-          </defs>
-          <g clipPath="url(#chess-board-clip)">
-            {[0, 1, 2, 3].map((r) =>
-              [0, 1, 2, 3].map((c) => (
+          {/* 4x4 checkerboard with rounded outer frame */}
+          <rect x="17" y="17" width="66" height="66" rx="10" fill="#48409A" />
+          {[0, 1, 2, 3].map((r) =>
+            [0, 1, 2, 3].map((c) => {
+              if ((r + c) % 2 === 0) return null;
+              const isCorner =
+                (r === 0 && c === 3) || (r === 3 && c === 0);
+              return (
                 <rect
                   key={`${r}-${c}`}
                   x={17 + c * 16.5}
                   y={17 + r * 16.5}
                   width="16.5"
                   height="16.5"
-                  fill={(r + c) % 2 === 0 ? "#48409A" : "#C4C1EC"}
+                  rx={isCorner ? 6 : 0}
+                  fill="#C4C1EC"
                 />
-              )),
-            )}
-          </g>
+              );
+            }),
+          )}
           {/* Ground shadow */}
-          <ellipse cx="50" cy="83" rx="18" ry="3.2" fill="#2A2468" opacity="0.35" />
-          {/* White King */}
-          <g stroke="#2F287A" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" fill="#FFFFFF">
-            <line x1="50" y1="20" x2="50" y2="31" />
-            <line x1="45" y1="25" x2="55" y2="25" />
-            <path d="M40 36 C40 31 60 31 60 36 L58 43 H42 Z" />
-            <path d="M41 43 H59 L62 72 H38 Z" />
-            <rect x="34" y="72" width="32" height="7" rx="3.5" />
+          <ellipse cx="50" cy="81" rx="20" ry="3.5" fill="#2A2468" opacity="0.35" />
+          {/* Classic White Chess King */}
+          <g
+            stroke="#2F287A"
+            strokeWidth="2.8"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+            fill="#FFFFFF"
+          >
+            {/* Cross */}
+            <line x1="50" y1="15" x2="50" y2="27" />
+            <line x1="45" y1="20.5" x2="55" y2="20.5" />
+            {/* Crown dome */}
+            <circle cx="50" cy="34" r="9.5" />
+            {/* Collar */}
+            <rect x="38.5" y="42.5" width="23" height="5.5" rx="2.75" />
+            {/* Flared body */}
+            <path d="M43 48 C42 57 38.5 64 36 70.5 H64 C61.5 64 58 57 57 48 Z" />
+            {/* Base */}
+            <rect x="32.5" y="70.5" width="35" height="7.5" rx="3.75" />
           </g>
         </>
       );
