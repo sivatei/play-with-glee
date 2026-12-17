@@ -85,7 +85,7 @@ export const GAMES_CATALOG: GameDefinition[] = [
     estimatedDuration: "6–12 min",
     difficulty: "Casual",
     targetMilestone: "After Milestone 5",
-    statusLabel: "Planned After Multiplayer",
+    statusLabel: "Playable Now",
     featuredStarter: true,
     accent: "indigo",
     emoji: "🃏",
@@ -120,7 +120,7 @@ export const GAMES_CATALOG: GameDefinition[] = [
     estimatedDuration: "8–15 min",
     difficulty: "Easy to Learn",
     targetMilestone: "Version 2",
-    statusLabel: "Planned · Version 2",
+    statusLabel: "Playable Now",
     accent: "indigo",
     emoji: "⚫",
     instructions: {
@@ -152,7 +152,7 @@ export const GAMES_CATALOG: GameDefinition[] = [
     estimatedDuration: "10–25 min",
     difficulty: "Tactical",
     targetMilestone: "Version 2",
-    statusLabel: "Planned · Version 2",
+    statusLabel: "Playable Now",
     accent: "indigo",
     emoji: "♟️",
     instructions: {
@@ -182,7 +182,7 @@ export const GAMES_CATALOG: GameDefinition[] = [
     estimatedDuration: "3–6 min",
     difficulty: "Easy to Learn",
     targetMilestone: "Version 2",
-    statusLabel: "Planned · Version 2",
+    statusLabel: "Playable Now",
     accent: "primary",
     emoji: "🧠",
     instructions: {
@@ -208,7 +208,7 @@ export const GAMES_CATALOG: GameDefinition[] = [
     estimatedDuration: "12–20 min",
     difficulty: "Casual",
     targetMilestone: "Version 2",
-    statusLabel: "Planned · Version 2",
+    statusLabel: "Playable Now",
     accent: "primary",
     emoji: "🎲",
     instructions: {
@@ -234,7 +234,7 @@ export const GAMES_CATALOG: GameDefinition[] = [
     estimatedDuration: "5–10 min",
     difficulty: "Casual",
     targetMilestone: "Version 2",
-    statusLabel: "Planned · Version 2",
+    statusLabel: "Playable Now",
     accent: "amber",
     emoji: "⚡",
     instructions: {
@@ -286,7 +286,7 @@ export const GAMES_CATALOG: GameDefinition[] = [
     estimatedDuration: "3–5 min",
     difficulty: "Easy to Learn",
     targetMilestone: "Version 2",
-    statusLabel: "Planned · Version 2",
+    statusLabel: "Playable Now",
     accent: "secondary",
     emoji: "📝",
     instructions: {

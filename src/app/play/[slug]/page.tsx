@@ -1,10 +1,14 @@
 import { notFound } from "next/navigation";
+import { CheckersGame } from "@/components/games/CheckersGame";
+import { ChessGame } from "@/components/games/ChessGame";
+import { ColorSplashGame } from "@/components/games/ColorSplashGame";
 import { ConnectFourGame } from "@/components/games/ConnectFourGame";
-import { GameIcon } from "@/components/games/GameIcon";
+import { DailyWordGuessGame } from "@/components/games/DailyWordGuessGame";
+import { LudoGame } from "@/components/games/LudoGame";
+import { MemoryMatchGame } from "@/components/games/MemoryMatchGame";
 import { ReactionSpeedGame } from "@/components/games/ReactionSpeedGame";
 import { SudokuGame } from "@/components/games/SudokuGame";
-import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
+import { TriviaBattlesGame } from "@/components/games/TriviaBattlesGame";
 import { requireUser } from "@/lib/auth/session";
 import { getGameBySlug } from "@/lib/games-catalog";
 
@@ -21,34 +25,28 @@ export default async function PlayGamePage({
     notFound();
   }
 
-  if (game.slug === "sudoku") {
-    return <SudokuGame game={game} />;
+  switch (game.slug) {
+    case "sudoku":
+      return <SudokuGame game={game} />;
+    case "connect-four":
+      return <ConnectFourGame game={game} />;
+    case "color-splash":
+      return <ColorSplashGame game={game} />;
+    case "checkers":
+      return <CheckersGame game={game} />;
+    case "chess":
+      return <ChessGame game={game} />;
+    case "memory-match":
+      return <MemoryMatchGame game={game} />;
+    case "ludo":
+      return <LudoGame game={game} />;
+    case "trivia-battles":
+      return <TriviaBattlesGame game={game} />;
+    case "reaction-speed":
+      return <ReactionSpeedGame game={game} />;
+    case "daily-word-guess":
+      return <DailyWordGuessGame game={game} />;
+    default:
+      notFound();
   }
-
-  if (game.slug === "connect-four") {
-    return <ConnectFourGame game={game} />;
-  }
-
-  if (game.slug === "reaction-speed") {
-    return <ReactionSpeedGame game={game} />;
-  }
-
-  return (
-    <div className="mx-auto max-w-md py-6">
-      <Card className="space-y-4 text-center">
-        <GameIcon slug={game.slug} size="lg" className="mx-auto" />
-        <h1 className="font-display text-2xl font-extrabold text-ink">
-          {game.title} is coming soon
-        </h1>
-        <div className="flex justify-center gap-3">
-          <Button href="/" variant="primary" size="sm">
-            Browse games
-          </Button>
-          <Button href={`/games/${game.slug}`} variant="outline" size="sm">
-            Rules
-          </Button>
-        </div>
-      </Card>
-    </div>
-  );
 }

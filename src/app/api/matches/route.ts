@@ -3,7 +3,18 @@ import { getSql } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/session";
 import { awardMatchProgression } from "@/lib/progression/engine";
 
-const ALLOWED_GAMES = new Set(["sudoku", "connect-four", "reaction-speed"]);
+const ALLOWED_GAMES = new Set([
+  "sudoku",
+  "connect-four",
+  "color-splash",
+  "checkers",
+  "chess",
+  "memory-match",
+  "ludo",
+  "trivia-battles",
+  "reaction-speed",
+  "daily-word-guess",
+]);
 const ALLOWED_OUTCOMES = new Set(["win", "loss", "draw", "completed"]);
 
 export const dynamic = "force-dynamic";
