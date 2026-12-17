@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/Card";
 import { AchievementIcon } from "@/components/progression/AchievementIcon";
 import { CosmeticIcon } from "@/components/progression/CosmeticIcon";
 import { TierBadgeIcon } from "@/components/progression/TierBadgeIcon";
+import { GAMES_CATALOG } from "@/lib/games-catalog";
 import { getSeasonalTier } from "@/types/community";
 import {
   ACHIEVEMENTS,
@@ -23,11 +24,20 @@ export function ProgressionCard({
   const unlockedAchSet = new Set(
     progression.unlockedAchievements.map((a) => a.key),
   );
+  const rankedRoster = GAMES_CATALOG.filter(
+    (g) => g.modes.includes("1v1") || g.modes.includes("Multiplayer"),
+  );
+  const ratingBySlug = new Map(
+    progression.gameRatings.map((r) => [r.gameSlug, r.rating]),
+  );
   const ratedGames = progression.gameRatings.filter((r) => r.matchesPlayed > 0);
   const overallRating =
-    ratedGames.length > 0
+    rankedRoster.length > 0
       ? Math.round(
-          ratedGames.reduce((sum, r) => sum + r.rating, 0) / ratedGames.length,
+          rankedRoster.reduce(
+            (sum, g) => sum + (ratingBySlug.get(g.slug) ?? 1000),
+            0,
+          ) / rankedRoster.length,
         )
       : 1000;
   const totalWins = ratedGames.reduce((sum, r) => sum + r.wins, 0);
