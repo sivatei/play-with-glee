@@ -493,22 +493,50 @@ export function ColorSplashGame({ game }: { game: GameDefinition }) {
       }
     >
       {finished ? (
-        <MatchResultCard
-          title={
+        (() => {
+          const myCards = myHand.length;
+          const myRank =
             state.winnerIndex === 0
-              ? "Color Splash Winner!"
-              : `${playerNames[state.winnerIndex!]} Wins!`
-          }
-          subtitle={state.lastAction}
-          badgeText={state.winnerIndex === 0 ? "#1 Winner" : "Match Complete"}
-          badgeTone={state.winnerIndex === 0 ? "secondary" : "amber"}
-          durationSeconds={elapsedSeconds}
-          movesCount={movesCount}
-          extraLabel="Cards Left"
-          extraValue={`${myHand.length}`}
-          saveStatus={saveStatus}
-          onPlayAgain={() => handleRestart()}
-        />
+              ? 1
+              : 1 +
+                state.hands.filter(
+                  (h, idx) =>
+                    idx !== 0 &&
+                    (idx === state.winnerIndex || h.length < myCards),
+                ).length;
+          const isLast = myRank >= playerCount;
+          const resultTitle =
+            myRank === 1
+              ? "You Win! #1 Place"
+              : isLast
+                ? "You Lose"
+                : `You Placed #${myRank}!`;
+          const resultBadge =
+            myRank === 1
+              ? "#1 Place"
+              : isLast
+                ? `#${myRank} · Last Place`
+                : `#${myRank} Place`;
+          const resultTone =
+            myRank === 1 ? "secondary" : isLast ? "amber" : "indigo";
+
+          return (
+            <MatchResultCard
+              title={resultTitle}
+              subtitle={state.lastAction}
+              badgeText={resultBadge}
+              badgeTone={resultTone}
+              placement={myRank}
+              totalPlayers={playerCount}
+              durationSeconds={elapsedSeconds}
+              movesCount={movesCount}
+              extraLabel="Cards Left"
+              extraValue={`${myCards}`}
+              saveStatus={saveStatus}
+              onPlayAgain={() => handleRestart()}
+            />
+          );
+        })()
       ) : (
         <div className="relative overflow-hidden rounded-3xl border border-indigo-400/20 bg-gradient-to-b from-[#13183b] via-[#101432] to-[#0a0d23] p-4 text-white shadow-xl sm:p-6">
           {/* Top Opponent (2P or 4P) */}

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import {
+  Award,
   CheckCircle2,
   Flag,
   RotateCcw,
@@ -18,6 +19,8 @@ interface MatchResultCardProps {
   subtitle: string;
   badgeText: string;
   badgeTone?: "primary" | "secondary" | "amber" | "indigo";
+  placement?: number;
+  totalPlayers?: number;
   durationSeconds: number;
   movesCount: number;
   extraLabel?: string;
@@ -31,6 +34,8 @@ export function MatchResultCard({
   subtitle,
   badgeText,
   badgeTone = "secondary",
+  placement,
+  totalPlayers,
   durationSeconds,
   movesCount,
   extraLabel,
@@ -40,11 +45,30 @@ export function MatchResultCard({
 }: MatchResultCardProps) {
   const [dismissed, setDismissed] = useState(false);
 
+  const isLastPlace =
+    placement !== undefined &&
+    totalPlayers !== undefined &&
+    placement >= totalPlayers;
+  const isPodium =
+    placement !== undefined &&
+    (placement === 2 || placement === 3) &&
+    !isLastPlace;
   const isWin =
-    badgeTone === "secondary" ||
-    /\b(win|won|winner|champion|completed|solved|#1)\b/i.test(
-      `${badgeText} ${title}`,
-    );
+    placement === 1 ||
+    (!isPodium &&
+      !isLastPlace &&
+      (badgeTone === "secondary" ||
+        /\b(win|won|winner|champion|completed|solved|#1)\b/i.test(
+          `${badgeText} ${title}`,
+        )));
+
+  const medallionClass = isWin
+    ? "border-amber-500/50 bg-amber-500/15 text-amber-500"
+    : isPodium && placement === 2
+      ? "border-slate-300/60 bg-slate-300/15 text-slate-300"
+      : isPodium && placement === 3
+        ? "border-amber-700/60 bg-amber-700/15 text-amber-600"
+        : "border-rose-500/40 bg-rose-500/15 text-rose-400";
 
   const cardContent = (
     <Card className="relative w-full max-w-lg space-y-5 border-primary/40 shadow-2xl">
@@ -61,14 +85,12 @@ export function MatchResultCard({
 
       <div className="flex flex-col items-center space-y-3 text-center">
         <div
-          className={`flex h-16 w-16 items-center justify-center rounded-full border-2 ${
-            isWin
-              ? "border-amber-500/50 bg-amber-500/15 text-amber-500"
-              : "border-primary/40 bg-primary/15 text-primary"
-          }`}
+          className={`flex h-16 w-16 items-center justify-center rounded-full border-2 ${medallionClass}`}
         >
           {isWin ? (
             <Trophy className="h-8 w-8" aria-hidden="true" />
+          ) : isPodium ? (
+            <Award className="h-8 w-8" aria-hidden="true" />
           ) : (
             <Flag className="h-7 w-7" aria-hidden="true" />
           )}
@@ -77,6 +99,8 @@ export function MatchResultCard({
         <Badge tone={badgeTone}>
           {isWin ? (
             <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
+          ) : isPodium ? (
+            <Award className="h-3.5 w-3.5" aria-hidden="true" />
           ) : null}
           {badgeText}
         </Badge>

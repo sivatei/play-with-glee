@@ -309,12 +309,28 @@ export function TriviaBattlesGame({ game }: { game: GameDefinition }) {
           <MatchResultCard
             title={
               myPlacement === 1
-                ? "Trivia Champion! (#1)"
-                : `Finished #${myPlacement} in the Room`
+                ? "You Win! #1 Place"
+                : myPlacement >= players.length
+                  ? "You Lose"
+                  : `You Placed #${myPlacement}!`
             }
             subtitle={`You answered ${correctCount} of ${TOTAL_QUESTIONS} questions correctly for ${myScore} points.`}
-            badgeText={`#${myPlacement} Place`}
-            badgeTone={myPlacement === 1 ? "secondary" : "primary"}
+            badgeText={
+              myPlacement === 1
+                ? "#1 Place"
+                : myPlacement >= players.length
+                  ? `#${myPlacement} · Last Place`
+                  : `#${myPlacement} Place`
+            }
+            badgeTone={
+              myPlacement === 1
+                ? "secondary"
+                : myPlacement >= players.length
+                  ? "amber"
+                  : "indigo"
+            }
+            placement={myPlacement}
+            totalPlayers={players.length}
             durationSeconds={elapsedSeconds}
             movesCount={TOTAL_QUESTIONS}
             extraLabel="Total Score"

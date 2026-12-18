@@ -278,22 +278,54 @@ export function LudoGame({ game }: { game: GameDefinition }) {
       }
     >
       {winner !== null ? (
-        <MatchResultCard
-          title={
+        (() => {
+          const scoreFor = (idx: number) =>
+            tokens[idx].reduce(
+              (sum, p) => sum + (p === 56 ? 100 : p >= 0 ? p + 1 : 0),
+              0,
+            );
+          const myScore = scoreFor(0);
+          const myRank =
             winner === 0
-              ? "Ludo Champion! (#1)"
-              : `${PLAYER_COLORS[winner].name} Wins!`
-          }
-          subtitle={statusLog}
-          badgeText={winner === 0 ? "You Win" : "Match Complete"}
-          badgeTone={winner === 0 ? "secondary" : "amber"}
-          durationSeconds={elapsedSeconds}
-          movesCount={movesCount}
-          extraLabel="Your Home Tokens"
-          extraValue={`${tokens[0].filter((p) => p === 56).length} / 4`}
-          saveStatus={saveStatus}
-          onPlayAgain={() => handleRestart()}
-        />
+              ? 1
+              : 1 +
+                tokens.filter(
+                  (_, idx) =>
+                    idx !== 0 && (idx === winner || scoreFor(idx) > myScore),
+                ).length;
+          const isLast = myRank >= playerCount;
+
+          return (
+            <MatchResultCard
+              title={
+                myRank === 1
+                  ? "You Win! #1 Place"
+                  : isLast
+                    ? "You Lose"
+                    : `You Placed #${myRank}!`
+              }
+              subtitle={statusLog}
+              badgeText={
+                myRank === 1
+                  ? "#1 Place"
+                  : isLast
+                    ? `#${myRank} · Last Place`
+                    : `#${myRank} Place`
+              }
+              badgeTone={
+                myRank === 1 ? "secondary" : isLast ? "amber" : "indigo"
+              }
+              placement={myRank}
+              totalPlayers={playerCount}
+              durationSeconds={elapsedSeconds}
+              movesCount={movesCount}
+              extraLabel="Your Home Tokens"
+              extraValue={`${tokens[0].filter((p) => p === 56).length} / 4`}
+              saveStatus={saveStatus}
+              onPlayAgain={() => handleRestart()}
+            />
+          );
+        })()
       ) : (
         <div className="space-y-4">
           <Card className="flex flex-col items-center justify-between gap-4 sm:flex-row">
