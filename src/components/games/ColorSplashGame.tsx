@@ -2,7 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Layers, RotateCw, Sparkles } from "lucide-react";
+import { useAuth } from "@/components/auth/AuthProvider";
 import { Button } from "@/components/ui/Button";
+import { PlayerAvatar } from "@/components/ui/PlayerAvatar";
+import { STARTER_AVATARS, type AvatarId } from "@/types/auth";
 import type { GameDefinition } from "@/types/games";
 import {
   ColorSplashCardBack,
@@ -43,6 +46,15 @@ const BOT_PROFILES = [
   { name: "CobaltBot", initial: "C", badgeBg: "bg-blue-500 text-white" },
   { name: "EmeraldBot", initial: "E", badgeBg: "bg-emerald-500 text-white" },
 ];
+
+function pickRandomBotAvatars(): AvatarId[] {
+  const pool = STARTER_AVATARS.map((a) => a.id);
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, 3);
+}
 
 function buildDeck(): SplashCardItem[] {
   const deck: SplashCardItem[] = [];
@@ -122,10 +134,12 @@ function createInitialState(playerCount: number): GameState {
 
 function OpponentSeat({
   profile,
+  avatarId,
   cardCount,
   isTurn,
 }: {
   profile: (typeof BOT_PROFILES)[number];
+  avatarId: AvatarId;
   cardCount: number;
   isTurn: boolean;
 }) {
@@ -140,11 +154,7 @@ function OpponentSeat({
             : "border-white/15 bg-white/8"
         }`}
       >
-        <span
-          className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-extrabold ${profile.badgeBg}`}
-        >
-          {profile.initial}
-        </span>
+        <PlayerAvatar avatarId={avatarId} size="xs" />
         <span className="text-xs font-bold text-white">{profile.name}</span>
         <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold text-slate-200">
           {cardCount} {cardCount === 1 ? "CARD" : "CARDS"}
@@ -169,7 +179,11 @@ function OpponentSeat({
 }
 
 export function ColorSplashGame({ game }: { game: GameDefinition }) {
+  const { user } = useAuth();
   const [playerCount, setPlayerCount] = useState(4);
+  const [botAvatars, setBotAvatars] = useState<AvatarId[]>(() =>
+    pickRandomBotAvatars(),
+  );
   const [state, setState] = useState<GameState>(() => createInitialState(4));
   const [movesCount, setMovesCount] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
@@ -434,6 +448,7 @@ export function ColorSplashGame({ game }: { game: GameDefinition }) {
   const handleRestart = (nextCount?: number) => {
     const count = nextCount ?? playerCount;
     setPlayerCount(count);
+    setBotAvatars(pickRandomBotAvatars());
     setState(createInitialState(count));
     setMovesCount(0);
     setElapsedSeconds(0);
@@ -501,6 +516,7 @@ export function ColorSplashGame({ game }: { game: GameDefinition }) {
             <div className="mb-4 flex justify-center">
               <OpponentSeat
                 profile={BOT_PROFILES[topOpponentIdx]}
+                avatarId={botAvatars[topOpponentIdx - 1] ?? "owl"}
                 cardCount={state.hands[topOpponentIdx]?.length ?? 0}
                 isTurn={state.currentTurn === topOpponentIdx}
               />
@@ -513,6 +529,7 @@ export function ColorSplashGame({ game }: { game: GameDefinition }) {
               {leftOpponentIdx !== null ? (
                 <OpponentSeat
                   profile={BOT_PROFILES[leftOpponentIdx]}
+                  avatarId={botAvatars[leftOpponentIdx - 1] ?? "puppy"}
                   cardCount={state.hands[leftOpponentIdx]?.length ?? 0}
                   isTurn={state.currentTurn === leftOpponentIdx}
                 />
@@ -598,6 +615,7 @@ export function ColorSplashGame({ game }: { game: GameDefinition }) {
               {rightOpponentIdx !== null ? (
                 <OpponentSeat
                   profile={BOT_PROFILES[rightOpponentIdx]}
+                  avatarId={botAvatars[rightOpponentIdx - 1] ?? "dragon"}
                   cardCount={state.hands[rightOpponentIdx]?.length ?? 0}
                   isTurn={state.currentTurn === rightOpponentIdx}
                 />
@@ -632,9 +650,7 @@ export function ColorSplashGame({ game }: { game: GameDefinition }) {
           <div className="mt-6 space-y-4 border-t border-white/10 pt-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-amber-500 text-xs font-extrabold text-slate-950">
-                  Y
-                </span>
+                <PlayerAvatar avatarId={user?.avatarId ?? "cat"} size="xs" />
                 <div>
                   <p className="text-xs font-extrabold uppercase tracking-wider text-white">
                     Your Hand ({myHand.length})

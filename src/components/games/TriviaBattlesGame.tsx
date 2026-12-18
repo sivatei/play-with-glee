@@ -2,9 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, Clock, Trophy, XCircle } from "lucide-react";
+import { useAuth } from "@/components/auth/AuthProvider";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { PlayerAvatar } from "@/components/ui/PlayerAvatar";
+import { STARTER_AVATARS, type AvatarId } from "@/types/auth";
 import type { GameDefinition } from "@/types/games";
 import { GameShell } from "./GameShell";
 import { MatchResultCard } from "./MatchResultCard";
@@ -117,6 +120,16 @@ interface PlayerScore {
   score: number;
   isHuman: boolean;
   accuracy: number;
+  avatarId: AvatarId;
+}
+
+function pickRandomAvatars(count: number): AvatarId[] {
+  const pool = STARTER_AVATARS.map((a) => a.id);
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, count);
 }
 
 function pickQuestions(): TriviaQuestion[] {
@@ -128,14 +141,18 @@ function pickQuestions(): TriviaQuestion[] {
   return copy.slice(0, TOTAL_QUESTIONS);
 }
 
-const INITIAL_PLAYERS: PlayerScore[] = [
-  { id: "you", name: "You", score: 0, isHuman: true, accuracy: 1 },
-  { id: "bot-1", name: "NovaBot", score: 0, isHuman: false, accuracy: 0.72 },
-  { id: "bot-2", name: "PixelAce", score: 0, isHuman: false, accuracy: 0.6 },
-  { id: "bot-3", name: "QuizWiz", score: 0, isHuman: false, accuracy: 0.8 },
-];
+function createInitialPlayers(humanAvatar: AvatarId = "cat"): PlayerScore[] {
+  const botAvatars = pickRandomAvatars(3);
+  return [
+    { id: "you", name: "You", score: 0, isHuman: true, accuracy: 1, avatarId: humanAvatar },
+    { id: "bot-1", name: "NovaBot", score: 0, isHuman: false, accuracy: 0.72, avatarId: botAvatars[0] },
+    { id: "bot-2", name: "PixelAce", score: 0, isHuman: false, accuracy: 0.6, avatarId: botAvatars[1] },
+    { id: "bot-3", name: "QuizWiz", score: 0, isHuman: false, accuracy: 0.8, avatarId: botAvatars[2] },
+  ];
+}
 
 export function TriviaBattlesGame({ game }: { game: GameDefinition }) {
+  const { user } = useAuth();
   const [questions, setQuestions] = useState<TriviaQuestion[]>(() =>
     pickQuestions(),
   );
@@ -143,7 +160,9 @@ export function TriviaBattlesGame({ game }: { game: GameDefinition }) {
   const [timeLeft, setTimeLeft] = useState(QUESTION_SECONDS);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [revealed, setRevealed] = useState(false);
-  const [players, setPlayers] = useState<PlayerScore[]>(INITIAL_PLAYERS);
+  const [players, setPlayers] = useState<PlayerScore[]>(() =>
+    createInitialPlayers((user?.avatarId as AvatarId | undefined) ?? "cat"),
+  );
   const [correctCount, setCorrectCount] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -257,7 +276,9 @@ export function TriviaBattlesGame({ game }: { game: GameDefinition }) {
     setTimeLeft(QUESTION_SECONDS);
     setSelectedOption(null);
     setRevealed(false);
-    setPlayers(INITIAL_PLAYERS);
+    setPlayers(
+      createInitialPlayers((user?.avatarId as AvatarId | undefined) ?? "cat"),
+    );
     setCorrectCount(0);
     setElapsedSeconds(0);
     setIsPaused(false);
@@ -315,7 +336,8 @@ export function TriviaBattlesGame({ game }: { game: GameDefinition }) {
                       : "border-line bg-surface-soft/70"
                   }`}
                 >
-                  <span className="text-sm font-bold text-ink">
+                  <span className="flex items-center gap-2 text-sm font-bold text-ink">
+                    <PlayerAvatar avatarId={p.avatarId} size="xs" />
                     #{idx + 1} {p.name}
                   </span>
                   <span className="font-display text-sm font-extrabold text-primary">
@@ -420,7 +442,8 @@ export function TriviaBattlesGame({ game }: { game: GameDefinition }) {
                       : "border-line bg-surface-soft/60 text-muted"
                   }`}
                 >
-                  <span>
+                  <span className="flex items-center gap-2">
+                    <PlayerAvatar avatarId={p.avatarId} size="xs" />
                     #{idx + 1} {p.name}
                   </span>
                   <span className="font-display font-extrabold text-ink">

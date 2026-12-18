@@ -2,9 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Dices, Shield } from "lucide-react";
+import { useAuth } from "@/components/auth/AuthProvider";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { PlayerAvatar } from "@/components/ui/PlayerAvatar";
+import { STARTER_AVATARS, type AvatarId } from "@/types/auth";
 import type { GameDefinition } from "@/types/games";
 import { GameShell } from "./GameShell";
 import { MatchResultCard } from "./MatchResultCard";
@@ -36,8 +39,21 @@ function getMovableTokenIndices(tokens: number[], roll: number): number[] {
   return movable;
 }
 
+function pickBotAvatars(): AvatarId[] {
+  const pool = STARTER_AVATARS.map((a) => a.id);
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, 3);
+}
+
 export function LudoGame({ game }: { game: GameDefinition }) {
+  const { user } = useAuth();
   const [playerCount, setPlayerCount] = useState(4);
+  const [botAvatars, setBotAvatars] = useState<AvatarId[]>(() =>
+    pickBotAvatars(),
+  );
   const [tokens, setTokens] = useState<number[][]>(() =>
     Array.from({ length: 4 }, () => [-1, -1, -1, -1]),
   );
@@ -223,6 +239,7 @@ export function LudoGame({ game }: { game: GameDefinition }) {
   const handleRestart = (nextCount?: number) => {
     const cnt = nextCount ?? playerCount;
     setPlayerCount(cnt);
+    setBotAvatars(pickBotAvatars());
     setTokens(Array.from({ length: cnt }, () => [-1, -1, -1, -1]));
     setCurrentTurn(0);
     setDiceValue(null);
@@ -319,7 +336,15 @@ export function LudoGame({ game }: { game: GameDefinition }) {
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <span className={`h-3 w-3 rounded-full ${color.dot}`} />
+                      <PlayerAvatar
+                        avatarId={
+                          pIdx === 0
+                            ? (user?.avatarId ?? "cat")
+                            : (botAvatars[pIdx - 1] ?? "owl")
+                        }
+                        size="xs"
+                      />
+                      <span className={`h-2.5 w-2.5 rounded-full ${color.dot}`} />
                       <span className="font-display text-sm font-bold text-ink">
                         {color.name}
                       </span>
