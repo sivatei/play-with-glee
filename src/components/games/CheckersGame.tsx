@@ -235,6 +235,7 @@ export function CheckersGame({ game }: { game: GameDefinition }) {
       return;
     }
 
+    const delayMs = 2000 + Math.floor(Math.random() * 3500);
     const timer = window.setTimeout(() => {
       if (legalMoves.length === 0) return;
       const scored = legalMoves.map((m) => {
@@ -246,7 +247,7 @@ export function CheckersGame({ game }: { game: GameDefinition }) {
       });
       scored.sort((a, b) => b.score - a.score);
       executeMove(scored[0].m);
-    }, 1100);
+    }, delayMs);
 
     return () => window.clearTimeout(timer);
   }, [currentPlayer, executeMove, isPaused, legalMoves, playMode, winner]);

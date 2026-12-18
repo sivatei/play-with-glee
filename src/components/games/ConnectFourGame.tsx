@@ -207,12 +207,13 @@ export function ConnectFourGame({ game }: { game: GameDefinition }) {
       return;
     }
 
+    const delayMs = 2000 + Math.floor(Math.random() * 3500);
     const timer = window.setTimeout(() => {
       const botCol = chooseBotColumn(board, 2);
       if (botCol !== -1) {
         applyMove(botCol, 2);
       }
-    }, 1000);
+    }, delayMs);
 
     return () => window.clearTimeout(timer);
   }, [applyMove, board, currentPlayer, effectivelyPaused, gameOver, playMode]);

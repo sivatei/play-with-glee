@@ -388,6 +388,7 @@ export function ColorSplashGame({ game }: { game: GameDefinition }) {
     }
 
     const botIdx = state.currentTurn;
+    const delayMs = 2000 + Math.floor(Math.random() * 3500);
     const timer = window.setTimeout(() => {
       const hand = state.hands[botIdx] ?? [];
       const playable = hand.filter((c) =>
@@ -411,7 +412,7 @@ export function ColorSplashGame({ game }: { game: GameDefinition }) {
         colorCounts[a] >= colorCounts[b] ? a : b,
       );
       applyCardPlay(botIdx, chosen, bestColor);
-    }, 1350);
+    }, delayMs);
 
     return () => window.clearTimeout(timer);
   }, [

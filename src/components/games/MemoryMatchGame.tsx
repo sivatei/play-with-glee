@@ -234,6 +234,7 @@ export function MemoryMatchGame({ game }: { game: GameDefinition }) {
       return;
     }
 
+    const delayMs = 2000 + Math.floor(Math.random() * 3500);
     const timer = window.setTimeout(() => {
       const available = cards
         .map((c, idx) => ({ c, idx }))
@@ -271,7 +272,7 @@ export function MemoryMatchGame({ game }: { game: GameDefinition }) {
       setFlippedIndices([pickA, pickB]);
       setMovesCount((prev) => prev + 1);
       resolveFlip(pickA, pickB, 2);
-    }, 1150);
+    }, delayMs);
 
     return () => window.clearTimeout(timer);
   }, [

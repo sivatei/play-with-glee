@@ -172,6 +172,7 @@ export function LudoGame({ game }: { game: GameDefinition }) {
   useEffect(() => {
     if (winner !== null || isPaused || currentTurn === 0) return;
 
+    const delayMs = 2000 + Math.floor(Math.random() * 3500);
     const timer = window.setTimeout(() => {
       if (diceValue === null) {
         const roll = Math.floor(Math.random() * 6) + 1;
@@ -209,7 +210,7 @@ export function LudoGame({ game }: { game: GameDefinition }) {
         }
         moveToken(currentTurn, bestToken, roll);
       }
-    }, 1200);
+    }, delayMs);
 
     return () => window.clearTimeout(timer);
   }, [currentTurn, diceValue, isPaused, moveToken, playerCount, tokens, winner]);
