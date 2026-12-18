@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Dices, Shield } from "lucide-react";
+import { Dices, Star } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -10,20 +10,49 @@ import { PlayerAvatar } from "@/components/ui/PlayerAvatar";
 import { STARTER_AVATARS, type AvatarId } from "@/types/auth";
 import type { GameDefinition } from "@/types/games";
 import { GameShell } from "./GameShell";
+import {
+  HOME_COLUMN_COORDS,
+  LUDO_COLORS,
+  LudoDiceFace,
+  LudoPawnSvg,
+  MAIN_TRACK_COORDS,
+  type LudoColorKey,
+} from "./LudoBoardParts";
 import { MatchResultCard } from "./MatchResultCard";
 
 const SAFE_TRACK_INDICES = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
-const PLAYER_COLORS = [
-  { name: "You (Red)", badge: "bg-rose-500 text-white", ring: "ring-rose-400", dot: "bg-rose-500" },
-  { name: "BlueBot", badge: "bg-blue-500 text-white", ring: "ring-blue-400", dot: "bg-blue-500" },
-  { name: "GreenBot", badge: "bg-emerald-500 text-white", ring: "ring-emerald-400", dot: "bg-emerald-500" },
-  { name: "AmberBot", badge: "bg-amber-500 text-slate-950", ring: "ring-amber-400", dot: "bg-amber-500" },
+const START_COORDS = new Map<string, LudoColorKey>([
+  ["6,1", "red"],
+  ["1,8", "green"],
+  ["8,13", "yellow"],
+  ["13,6", "blue"],
+]);
+const STAR_COORDS = new Set(["2,6", "6,12", "12,8", "8,2"]);
+
+const PLAYER_SLOTS: { colorKey: LudoColorKey; name: string }[] = [
+  { colorKey: "red", name: "You" },
+  { colorKey: "green", name: "GreenBot" },
+  { colorKey: "yellow", name: "YellowBot" },
+  { colorKey: "blue", name: "BlueBot" },
 ];
 
 // Each token stores progress: -1 = in base, 0..50 = main track, 51..55 = home stretch, 56 = finished
 function getTrackIndex(playerIdx: number, steps: number): number | null {
   if (steps < 0 || steps > 50) return null;
   return (playerIdx * 13 + steps) % 52;
+}
+
+function getBoardCoord(
+  playerIdx: number,
+  steps: number,
+): [number, number] | null {
+  if (steps < 0 || steps >= 56) return null;
+  if (steps <= 50) {
+    const idx = getTrackIndex(playerIdx, steps);
+    return idx !== null ? MAIN_TRACK_COORDS[idx] : null;
+  }
+  const colorKey = PLAYER_SLOTS[playerIdx].colorKey;
+  return HOME_COLUMN_COORDS[colorKey][steps - 51] ?? null;
 }
 
 function getMovableTokenIndices(tokens: number[], roll: number): number[] {
@@ -59,6 +88,7 @@ export function LudoGame({ game }: { game: GameDefinition }) {
   );
   const [currentTurn, setCurrentTurn] = useState(0);
   const [diceValue, setDiceValue] = useState<number | null>(null);
+  const [lastRoll, setLastRoll] = useState<number>(6);
   const [statusLog, setStatusLog] = useState("Roll the dice to begin!");
   const [movesCount, setMovesCount] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
@@ -81,7 +111,6 @@ export function LudoGame({ game }: { game: GameDefinition }) {
     async (winIdx: number, moves: number, duration: number) => {
       if (savedRef.current) return;
       savedRef.current = true;
-      setSaveStatus("saving");
       try {
         const res = await fetch("/api/matches", {
           method: "POST",
@@ -137,7 +166,7 @@ export function LudoGame({ game }: { game: GameDefinition }) {
 
       if (nextTokens[playerIdx].every((pos) => pos === 56)) {
         setWinner(playerIdx);
-        setStatusLog(`${PLAYER_COLORS[playerIdx].name} got all 4 tokens home!`);
+        setStatusLog(`${PLAYER_SLOTS[playerIdx].name} got all 4 pawns home!`);
         void persistResult(playerIdx, nextMoves, elapsedSeconds);
         return;
       }
@@ -147,12 +176,12 @@ export function LudoGame({ game }: { game: GameDefinition }) {
       setCurrentTurn(nextTurn);
       setStatusLog(
         capturedOpponent
-          ? `${PLAYER_COLORS[playerIdx].name} captured a token! Bonus roll.`
+          ? `${PLAYER_SLOTS[playerIdx].name} captured a pawn! Bonus roll.`
           : nextPos === 56
-            ? `${PLAYER_COLORS[playerIdx].name} reached Home!`
+            ? `${PLAYER_SLOTS[playerIdx].name} reached Home!`
             : bonusRoll
-              ? `${PLAYER_COLORS[playerIdx].name} rolled 6 — bonus roll!`
-              : `${PLAYER_COLORS[nextTurn].name}'s turn.`,
+              ? `${PLAYER_SLOTS[playerIdx].name} rolled 6 — bonus roll!`
+              : `${PLAYER_SLOTS[nextTurn].name}'s turn.`,
       );
     },
     [elapsedSeconds, movesCount, persistResult, playerCount, tokens],
@@ -161,6 +190,7 @@ export function LudoGame({ game }: { game: GameDefinition }) {
   const rollDice = useCallback(() => {
     if (winner !== null || isPaused || diceValue !== null) return;
     const roll = Math.floor(Math.random() * 6) + 1;
+    setLastRoll(roll);
     const canMove = getMovableTokenIndices(tokens[currentTurn], roll);
 
     if (canMove.length === 0) {
@@ -168,7 +198,7 @@ export function LudoGame({ game }: { game: GameDefinition }) {
       setDiceValue(null);
       setCurrentTurn(nextTurn);
       setStatusLog(
-        `${PLAYER_COLORS[currentTurn].name} rolled ${roll} (no legal move). ${PLAYER_COLORS[nextTurn].name}'s turn.`,
+        `${PLAYER_SLOTS[currentTurn].name} rolled ${roll} (no legal move). ${PLAYER_SLOTS[nextTurn].name}'s turn.`,
       );
       return;
     }
@@ -180,7 +210,7 @@ export function LudoGame({ game }: { game: GameDefinition }) {
 
     setDiceValue(roll);
     setStatusLog(
-      `${PLAYER_COLORS[currentTurn].name} rolled ${roll}. Choose a highlighted token!`,
+      `${PLAYER_SLOTS[currentTurn].name} rolled ${roll}. Tap a glowing pawn!`,
     );
   }, [currentTurn, diceValue, isPaused, moveToken, playerCount, tokens, winner]);
 
@@ -189,12 +219,13 @@ export function LudoGame({ game }: { game: GameDefinition }) {
     botStepRef.current = () => {
       if (diceValue !== null) return;
       const roll = Math.floor(Math.random() * 6) + 1;
+      setLastRoll(roll);
       const canMove = getMovableTokenIndices(tokens[currentTurn], roll);
       if (canMove.length === 0) {
         const nextTurn = (currentTurn + 1) % playerCount;
         setCurrentTurn(nextTurn);
         setStatusLog(
-          `${PLAYER_COLORS[currentTurn].name} rolled ${roll} (no move). ${PLAYER_COLORS[nextTurn].name}'s turn.`,
+          `${PLAYER_SLOTS[currentTurn].name} rolled ${roll} (no move). ${PLAYER_SLOTS[nextTurn].name}'s turn.`,
         );
         return;
       }
@@ -243,6 +274,7 @@ export function LudoGame({ game }: { game: GameDefinition }) {
     setTokens(Array.from({ length: cnt }, () => [-1, -1, -1, -1]));
     setCurrentTurn(0);
     setDiceValue(null);
+    setLastRoll(6);
     setStatusLog("Roll the dice to begin!");
     setMovesCount(0);
     setElapsedSeconds(0);
@@ -250,6 +282,162 @@ export function LudoGame({ game }: { game: GameDefinition }) {
     setWinner(null);
     savedRef.current = false;
     setSaveStatus("saving");
+  };
+
+  // Map board coordinates "r,c" -> active pawns on that cell
+  const cellPawns = useMemo(() => {
+    const map = new Map<
+      string,
+      { playerIdx: number; tokenIdx: number; colorKey: LudoColorKey }[]
+    >();
+    tokens.forEach((pTokens, pIdx) => {
+      pTokens.forEach((steps, tIdx) => {
+        const coord = getBoardCoord(pIdx, steps);
+        if (!coord) return;
+        const key = `${coord[0]},${coord[1]}`;
+        const list = map.get(key) ?? [];
+        list.push({
+          playerIdx: pIdx,
+          tokenIdx: tIdx,
+          colorKey: PLAYER_SLOTS[pIdx].colorKey,
+        });
+        map.set(key, list);
+      });
+    });
+    return map;
+  }, [tokens]);
+
+  const renderYard = (
+    pIdx: number,
+    colorKey: LudoColorKey,
+    gridAreaClass: string,
+  ) => {
+    const palette = LUDO_COLORS[colorKey];
+    const active = pIdx < playerCount;
+    const pTokens = active ? tokens[pIdx] : [];
+    const baseIndices = active
+      ? pTokens
+          .map((pos, idx) => (pos === -1 ? idx : -1))
+          .filter((idx) => idx !== -1)
+      : [];
+
+    return (
+      <div
+        style={{ backgroundColor: palette.fill }}
+        className={`${gridAreaClass} flex items-center justify-center p-2.5 sm:p-3.5 border border-slate-300/60`}
+      >
+        <div className="grid h-full w-full grid-cols-2 grid-rows-2 gap-2 rounded-2xl bg-white p-2 shadow-inner sm:gap-2.5 sm:p-3">
+          {[0, 1, 2, 3].map((slot) => {
+            const hasPawn = baseIndices.includes(slot);
+            const canClick =
+              active &&
+              pIdx === 0 &&
+              currentTurn === 0 &&
+              diceValue !== null &&
+              movableTokens.includes(slot) &&
+              !isPaused;
+
+            return (
+              <button
+                key={slot}
+                type="button"
+                disabled={!canClick}
+                onClick={() =>
+                  diceValue !== null && moveToken(0, slot, diceValue)
+                }
+                style={{
+                  backgroundColor: palette.light,
+                  borderColor: canClick ? "#10b981" : palette.fill,
+                }}
+                className={`flex items-center justify-center rounded-full border-2 transition ${
+                  canClick
+                    ? "ring-4 ring-emerald-400/50 animate-pulse cursor-pointer"
+                    : "cursor-default"
+                }`}
+              >
+                {hasPawn ? (
+                  <LudoPawnSvg
+                    color={colorKey}
+                    className="h-6 w-6 sm:h-8 sm:w-8"
+                  />
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
+  const renderTrackCell = (r: number, c: number) => {
+    const key = `${r},${c}`;
+    const startColor = START_COORDS.get(key);
+    const isStar = STAR_COORDS.has(key);
+
+    let homeColor: LudoColorKey | null = null;
+    if (r === 7 && c >= 1 && c <= 5) homeColor = "red";
+    if (c === 7 && r >= 1 && r <= 5) homeColor = "green";
+    if (r === 7 && c >= 9 && c <= 13) homeColor = "yellow";
+    if (c === 7 && r >= 9 && r <= 13) homeColor = "blue";
+
+    const bgColor = startColor
+      ? LUDO_COLORS[startColor].fill
+      : homeColor
+        ? LUDO_COLORS[homeColor].fill
+        : "#ffffff";
+
+    const pawnsHere = cellPawns.get(key) ?? [];
+    const clickableHuman = pawnsHere.find(
+      (p) =>
+        p.playerIdx === 0 &&
+        currentTurn === 0 &&
+        diceValue !== null &&
+        movableTokens.includes(p.tokenIdx) &&
+        !isPaused,
+    );
+    const topPawn = clickableHuman ?? pawnsHere[0];
+
+    return (
+      <div
+        key={key}
+        style={{ backgroundColor: bgColor }}
+        className="relative flex aspect-square items-center justify-center border border-slate-300/80"
+      >
+        {startColor && !topPawn ? (
+          <span className="h-[62%] w-[62%] rounded-full border-2 border-dashed border-white/85" />
+        ) : null}
+        {isStar && !topPawn ? (
+          <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500 sm:h-4 sm:w-4" />
+        ) : null}
+
+        {topPawn ? (
+          <button
+            type="button"
+            disabled={!clickableHuman}
+            onClick={() =>
+              clickableHuman &&
+              diceValue !== null &&
+              moveToken(0, clickableHuman.tokenIdx, diceValue)
+            }
+            className={`relative flex h-full w-full items-center justify-center ${
+              clickableHuman
+                ? "rounded-full ring-2 ring-emerald-400 bg-emerald-400/25 animate-pulse"
+                : ""
+            }`}
+          >
+            <LudoPawnSvg
+              color={topPawn.colorKey}
+              className="h-4 w-4 sm:h-6 sm:w-6"
+            />
+            {pawnsHere.length > 1 ? (
+              <span className="absolute -right-0.5 -top-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-slate-900 text-[9px] font-extrabold text-white">
+                {pawnsHere.length}
+              </span>
+            ) : null}
+          </button>
+        ) : null}
+      </div>
+    );
   };
 
   return (
@@ -319,7 +507,7 @@ export function LudoGame({ game }: { game: GameDefinition }) {
               totalPlayers={playerCount}
               durationSeconds={elapsedSeconds}
               movesCount={movesCount}
-              extraLabel="Your Home Tokens"
+              extraLabel="Your Home Pawns"
               extraValue={`${tokens[0].filter((p) => p === 56).length} / 4`}
               saveStatus={saveStatus}
               onPlayAgain={() => handleRestart()}
@@ -328,119 +516,137 @@ export function LudoGame({ game }: { game: GameDefinition }) {
         })()
       ) : (
         <div className="space-y-4">
-          <Card className="flex flex-col items-center justify-between gap-4 sm:flex-row">
-            <div className="space-y-1 text-center sm:text-left">
-              <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-                <Badge tone={currentTurn === 0 ? "secondary" : "primary"}>
-                  {PLAYER_COLORS[currentTurn].name}&apos;s Turn
-                </Badge>
-                {diceValue !== null ? (
-                  <Badge tone="amber">Rolled: {diceValue}</Badge>
-                ) : null}
-              </div>
-              <p className="text-sm font-semibold text-muted">{statusLog}</p>
-            </div>
-
-            <Button
-              type="button"
-              variant="primary"
-              disabled={currentTurn !== 0 || diceValue !== null || isPaused}
-              onClick={rollDice}
-            >
-              <Dices className="h-4 w-4" aria-hidden="true" />
-              {diceValue !== null ? `Rolled ${diceValue}` : "Roll Dice"}
-            </Button>
-          </Card>
-
-          {/* Player token lanes */}
-          <div className="grid gap-3 sm:grid-cols-2">
-            {tokens.map((playerTokens, pIdx) => {
-              const color = PLAYER_COLORS[pIdx];
+          {/* Player Cards Row */}
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            {tokens.map((pTokens, pIdx) => {
+              const slot = PLAYER_SLOTS[pIdx];
+              const palette = LUDO_COLORS[slot.colorKey];
               const isTurn = currentTurn === pIdx;
-              const homeCount = playerTokens.filter((p) => p === 56).length;
+              const homeCount = pTokens.filter((p) => p === 56).length;
 
               return (
-                <Card
+                <div
                   key={pIdx}
-                  className={`space-y-3 ${
-                    isTurn ? "border-primary/50 bg-primary/5" : ""
+                  className={`flex items-center justify-between gap-2 rounded-2xl border bg-surface px-3 py-2 transition ${
+                    isTurn
+                      ? `border-primary ring-2 ${palette.ring}`
+                      : "border-line"
                   }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <PlayerAvatar
-                        avatarId={
-                          pIdx === 0
-                            ? (user?.avatarId ?? "cat")
-                            : (botAvatars[pIdx - 1] ?? "owl")
-                        }
-                        size="xs"
-                      />
-                      <span className={`h-2.5 w-2.5 rounded-full ${color.dot}`} />
-                      <span className="font-display text-sm font-bold text-ink">
-                        {color.name}
-                      </span>
-                    </div>
-                    <Badge tone={homeCount === 4 ? "secondary" : "neutral"}>
-                      Home: {homeCount}/4
-                    </Badge>
-                  </div>
-
-                  <div className="grid grid-cols-4 gap-2">
-                    {playerTokens.map((pos, tIdx) => {
-                      const canClick =
-                        pIdx === 0 &&
-                        currentTurn === 0 &&
-                        diceValue !== null &&
-                        movableTokens.includes(tIdx) &&
-                        !isPaused;
-                      const trackIdx = getTrackIndex(pIdx, pos);
-                      const isSafe =
-                        trackIdx !== null && SAFE_TRACK_INDICES.has(trackIdx);
-
-                      const label =
-                        pos === -1
-                          ? "Base"
-                          : pos === 56
-                            ? "Home"
-                            : pos >= 51
-                              ? `H+${pos - 50}`
-                              : `#${pos}`;
-
-                      return (
-                        <button
-                          key={tIdx}
-                          type="button"
-                          disabled={!canClick}
-                          onClick={() =>
-                            diceValue !== null && moveToken(0, tIdx, diceValue)
-                          }
-                          className={`flex flex-col items-center justify-center rounded-xl border p-2 text-xs font-bold transition ${
-                            canClick
-                              ? `border-primary bg-primary/15 text-ink ring-2 ${color.ring}`
-                              : pos === 56
-                                ? "border-secondary/50 bg-secondary/10 text-secondary"
-                                : "border-line bg-surface-soft/70 text-muted"
-                          }`}
-                        >
+                  <div className="flex min-w-0 items-center gap-2">
+                    <PlayerAvatar
+                      avatarId={
+                        pIdx === 0
+                          ? (user?.avatarId ?? "cat")
+                          : (botAvatars[pIdx - 1] ?? "owl")
+                      }
+                      size="xs"
+                    />
+                    <div className="min-w-0">
+                      <p className="truncate font-display text-xs font-extrabold text-ink">
+                        {slot.name}
+                      </p>
+                      <div className="mt-1 flex gap-1">
+                        {[0, 1, 2, 3].map((dot) => (
                           <span
-                            className={`mb-1 flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-extrabold ${color.badge}`}
-                          >
-                            {tIdx + 1}
-                          </span>
-                          <span className="flex items-center gap-0.5 text-[11px]">
-                            {label}
-                            {isSafe ? (
-                              <Shield className="h-2.5 w-2.5 text-emerald-500" />
-                            ) : null}
-                          </span>
-                        </button>
-                      );
-                    })}
+                            key={dot}
+                            style={{
+                              backgroundColor:
+                                dot < homeCount ? palette.fill : undefined,
+                              borderColor: palette.fill,
+                            }}
+                            className={`h-2 w-2 rounded-full border ${
+                              dot < homeCount ? "" : "bg-transparent"
+                            }`}
+                          />
+                        ))}
+                      </div>
+                    </div>
                   </div>
-                </Card>
+                  {isTurn ? <Badge tone="primary">Turn</Badge> : null}
+                </div>
               );
             })}
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-[1fr_260px] lg:items-start">
+            {/* Classic 15x15 Ludo Board */}
+            <Card className="p-2.5 sm:p-4">
+              <div className="mx-auto grid aspect-square max-w-[460px] grid-cols-15 grid-rows-15 overflow-hidden rounded-2xl border-2 border-slate-300 bg-white shadow-sm">
+                {/* 4 Corner Yards (6x6 each) */}
+                {renderYard(0, "red", "col-start-1 col-end-7 row-start-1 row-end-7")}
+                {renderYard(1, "green", "col-start-10 col-end-16 row-start-1 row-end-7")}
+                {renderYard(3, "blue", "col-start-1 col-end-7 row-start-10 row-end-16")}
+                {renderYard(2, "yellow", "col-start-10 col-end-16 row-start-10 row-end-16")}
+
+                {/* Center 3x3 Finish Triangles */}
+                <div className="col-start-7 col-end-10 row-start-7 row-end-10 relative border border-slate-300">
+                  <svg viewBox="0 0 90 90" className="h-full w-full" aria-hidden="true">
+                    <polygon points="0,0 45,45 0,90" fill="#ef4444" />
+                    <polygon points="0,0 90,0 45,45" fill="#22c55e" />
+                    <polygon points="90,0 90,90 45,45" fill="#f59e0b" />
+                    <polygon points="0,90 90,90 45,45" fill="#3b82f6" />
+                  </svg>
+                </div>
+
+                {/* Track & Home Column Cells */}
+                {Array.from({ length: 15 }).map((_, r) =>
+                  Array.from({ length: 15 }).map((__, c) => {
+                    const inTopLeft = r < 6 && c < 6;
+                    const inTopRight = r < 6 && c > 8;
+                    const inBottomLeft = r > 8 && c < 6;
+                    const inBottomRight = r > 8 && c > 8;
+                    const inCenter = r >= 6 && r <= 8 && c >= 6 && c <= 8;
+                    if (
+                      inTopLeft ||
+                      inTopRight ||
+                      inBottomLeft ||
+                      inBottomRight ||
+                      inCenter
+                    ) {
+                      return null;
+                    }
+                    return (
+                      <div
+                        key={`${r}-${c}`}
+                        style={{ gridRowStart: r + 1, gridColumnStart: c + 1 }}
+                      >
+                        {renderTrackCell(r, c)}
+                      </div>
+                    );
+                  }),
+                )}
+              </div>
+            </Card>
+
+            {/* Dice Tray & Turn Controls */}
+            <Card className="space-y-4">
+              <div className="flex items-center justify-between">
+                <Badge tone={currentTurn === 0 ? "secondary" : "primary"}>
+                  {PLAYER_SLOTS[currentTurn].name}&apos;s Turn
+                </Badge>
+                {diceValue === 6 ? (
+                  <Badge tone="amber">6 · +1 Roll</Badge>
+                ) : null}
+              </div>
+
+              <div className="flex items-center justify-center gap-4 rounded-2xl border border-line bg-surface-soft/70 p-4">
+                <LudoDiceFace value={diceValue ?? lastRoll} />
+                <Button
+                  type="button"
+                  variant="primary"
+                  disabled={currentTurn !== 0 || diceValue !== null || isPaused}
+                  onClick={rollDice}
+                >
+                  <Dices className="h-4 w-4" aria-hidden="true" />
+                  {diceValue !== null ? `Rolled ${diceValue}` : "Roll Dice"}
+                </Button>
+              </div>
+
+              <p className="text-xs font-semibold leading-relaxed text-muted">
+                {statusLog}
+              </p>
+            </Card>
           </div>
         </div>
       )}
