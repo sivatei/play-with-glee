@@ -447,8 +447,9 @@ export function ColorSplashGame({ game }: { game: GameDefinition }) {
     isPlayableCard(c, topCard, state.activeColor),
   ).length;
 
-  const topOpponentIdx = playerCount === 2 ? 1 : playerCount === 4 ? 1 : null;
-  const leftOpponentIdx = playerCount === 3 ? 1 : playerCount === 4 ? 2 : null;
+  // Clockwise table order: You (0) -> Left (1) -> Top (2) -> Right (3)
+  const leftOpponentIdx = playerCount >= 3 ? 1 : null;
+  const topOpponentIdx = playerCount === 2 ? 1 : playerCount === 4 ? 2 : null;
   const rightOpponentIdx = playerCount === 3 ? 2 : playerCount === 4 ? 3 : null;
 
   return (
