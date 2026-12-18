@@ -124,7 +124,7 @@ export function ChessGame({ game }: { game: GameDefinition }) {
       return;
     }
 
-    const delayMs = 2000 + Math.floor(Math.random() * 3500);
+    const delayMs = 2000 + Math.floor(Math.random() * 2000);
     const timer = window.setTimeout(() => {
       const botMove = pickBotChessMove(state);
       if (botMove) {

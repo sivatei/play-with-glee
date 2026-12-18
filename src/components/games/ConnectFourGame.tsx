@@ -201,22 +201,29 @@ export function ConnectFourGame({ game }: { game: GameDefinition }) {
     ],
   );
 
-  // Computer opponent turn in vs-bot mode
+  const botStepRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    botStepRef.current = () => {
+      const botCol = chooseBotColumn(board, 2);
+      if (botCol !== -1) {
+        applyMove(botCol, 2);
+      }
+    };
+  });
+
+  // Computer opponent turn in vs-bot mode (2–4s)
   useEffect(() => {
     if (playMode !== "vs-bot" || gameOver || effectivelyPaused || currentPlayer !== 2) {
       return;
     }
 
-    const delayMs = 2000 + Math.floor(Math.random() * 3500);
+    const delayMs = 2000 + Math.floor(Math.random() * 2000);
     const timer = window.setTimeout(() => {
-      const botCol = chooseBotColumn(board, 2);
-      if (botCol !== -1) {
-        applyMove(botCol, 2);
-      }
+      botStepRef.current();
     }, delayMs);
 
     return () => window.clearTimeout(timer);
-  }, [applyMove, board, currentPlayer, effectivelyPaused, gameOver, playMode]);
+  }, [currentPlayer, effectivelyPaused, gameOver, playMode]);
 
   const resultSummary = useMemo(() => {
     if (isDraw) {

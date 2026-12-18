@@ -168,52 +168,57 @@ export function LudoGame({ game }: { game: GameDefinition }) {
     );
   }, [currentTurn, diceValue, isPaused, moveToken, playerCount, tokens, winner]);
 
-  // Bot turn automation
+  const botStepRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    botStepRef.current = () => {
+      if (diceValue !== null) return;
+      const roll = Math.floor(Math.random() * 6) + 1;
+      const canMove = getMovableTokenIndices(tokens[currentTurn], roll);
+      if (canMove.length === 0) {
+        const nextTurn = (currentTurn + 1) % playerCount;
+        setCurrentTurn(nextTurn);
+        setStatusLog(
+          `${PLAYER_COLORS[currentTurn].name} rolled ${roll} (no move). ${PLAYER_COLORS[nextTurn].name}'s turn.`,
+        );
+        return;
+      }
+      let bestToken = canMove[0];
+      let bestScore = -1;
+      for (const tIdx of canMove) {
+        const cur = tokens[currentTurn][tIdx];
+        const nxt = cur === -1 ? 0 : cur + roll;
+        let score = nxt;
+        if (cur === -1) score += 25;
+        if (nxt === 56) score += 100;
+        const track = getTrackIndex(currentTurn, nxt);
+        if (track !== null && !SAFE_TRACK_INDICES.has(track)) {
+          for (let opp = 0; opp < playerCount; opp++) {
+            if (opp === currentTurn) continue;
+            if (tokens[opp].some((p) => getTrackIndex(opp, p) === track)) {
+              score += 60;
+            }
+          }
+        }
+        if (score > bestScore) {
+          bestScore = score;
+          bestToken = tIdx;
+        }
+      }
+      moveToken(currentTurn, bestToken, roll);
+    };
+  });
+
+  // Bot turn automation (2–4s)
   useEffect(() => {
     if (winner !== null || isPaused || currentTurn === 0) return;
 
-    const delayMs = 2000 + Math.floor(Math.random() * 3500);
+    const delayMs = 2000 + Math.floor(Math.random() * 2000);
     const timer = window.setTimeout(() => {
-      if (diceValue === null) {
-        const roll = Math.floor(Math.random() * 6) + 1;
-        const canMove = getMovableTokenIndices(tokens[currentTurn], roll);
-        if (canMove.length === 0) {
-          const nextTurn = (currentTurn + 1) % playerCount;
-          setCurrentTurn(nextTurn);
-          setStatusLog(
-            `${PLAYER_COLORS[currentTurn].name} rolled ${roll} (no move). ${PLAYER_COLORS[nextTurn].name}'s turn.`,
-          );
-          return;
-        }
-        // Pick best bot token: prefer finishing, capturing, exiting base, or furthest ahead
-        let bestToken = canMove[0];
-        let bestScore = -1;
-        for (const tIdx of canMove) {
-          const cur = tokens[currentTurn][tIdx];
-          const nxt = cur === -1 ? 0 : cur + roll;
-          let score = nxt;
-          if (cur === -1) score += 25;
-          if (nxt === 56) score += 100;
-          const track = getTrackIndex(currentTurn, nxt);
-          if (track !== null && !SAFE_TRACK_INDICES.has(track)) {
-            for (let opp = 0; opp < playerCount; opp++) {
-              if (opp === currentTurn) continue;
-              if (tokens[opp].some((p) => getTrackIndex(opp, p) === track)) {
-                score += 60;
-              }
-            }
-          }
-          if (score > bestScore) {
-            bestScore = score;
-            bestToken = tIdx;
-          }
-        }
-        moveToken(currentTurn, bestToken, roll);
-      }
+      botStepRef.current();
     }, delayMs);
 
     return () => window.clearTimeout(timer);
-  }, [currentTurn, diceValue, isPaused, moveToken, playerCount, tokens, winner]);
+  }, [currentTurn, diceValue, isPaused, movesCount, playerCount, winner]);
 
   const handleRestart = (nextCount?: number) => {
     const cnt = nextCount ?? playerCount;

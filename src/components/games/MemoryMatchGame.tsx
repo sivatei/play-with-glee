@@ -234,7 +234,7 @@ export function MemoryMatchGame({ game }: { game: GameDefinition }) {
       return;
     }
 
-    const delayMs = 2000 + Math.floor(Math.random() * 3500);
+    const delayMs = 2000 + Math.floor(Math.random() * 2000);
     const timer = window.setTimeout(() => {
       const available = cards
         .map((c, idx) => ({ c, idx }))

@@ -224,19 +224,9 @@ export function CheckersGame({ game }: { game: GameDefinition }) {
     [board, currentPlayer, elapsedSeconds, movesCount, persistResult],
   );
 
-  // Bot turn
+  const botStepRef = useRef<() => void>(() => {});
   useEffect(() => {
-    if (
-      playMode !== "vs-bot" ||
-      currentPlayer !== 2 ||
-      winner !== null ||
-      isPaused
-    ) {
-      return;
-    }
-
-    const delayMs = 2000 + Math.floor(Math.random() * 3500);
-    const timer = window.setTimeout(() => {
+    botStepRef.current = () => {
       if (legalMoves.length === 0) return;
       const scored = legalMoves.map((m) => {
         let score = Math.random() * 2;
@@ -247,10 +237,27 @@ export function CheckersGame({ game }: { game: GameDefinition }) {
       });
       scored.sort((a, b) => b.score - a.score);
       executeMove(scored[0].m);
+    };
+  });
+
+  // Bot turn (2–4s)
+  useEffect(() => {
+    if (
+      playMode !== "vs-bot" ||
+      currentPlayer !== 2 ||
+      winner !== null ||
+      isPaused
+    ) {
+      return;
+    }
+
+    const delayMs = 2000 + Math.floor(Math.random() * 2000);
+    const timer = window.setTimeout(() => {
+      botStepRef.current();
     }, delayMs);
 
     return () => window.clearTimeout(timer);
-  }, [currentPlayer, executeMove, isPaused, legalMoves, playMode, winner]);
+  }, [currentPlayer, isPaused, lockedPiece, movesCount, playMode, winner]);
 
   const handleCellClick = (r: number, c: number) => {
     if (winner || isPaused) return;

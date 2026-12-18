@@ -376,20 +376,10 @@ export function ColorSplashGame({ game }: { game: GameDefinition }) {
     [playerCount, playerNames],
   );
 
-  // Bot turns
+  const botStepRef = useRef<() => void>(() => {});
   useEffect(() => {
-    if (
-      finished ||
-      isPaused ||
-      state.currentTurn === 0 ||
-      state.pendingWildCard
-    ) {
-      return;
-    }
-
-    const botIdx = state.currentTurn;
-    const delayMs = 2000 + Math.floor(Math.random() * 3500);
-    const timer = window.setTimeout(() => {
+    botStepRef.current = () => {
+      const botIdx = state.currentTurn;
       const hand = state.hands[botIdx] ?? [];
       const playable = hand.filter((c) =>
         isPlayableCard(c, topCard, state.activeColor),
@@ -412,19 +402,33 @@ export function ColorSplashGame({ game }: { game: GameDefinition }) {
         colorCounts[a] >= colorCounts[b] ? a : b,
       );
       applyCardPlay(botIdx, chosen, bestColor);
+    };
+  });
+
+  // Bot turns (2–4s)
+  useEffect(() => {
+    if (
+      finished ||
+      isPaused ||
+      state.currentTurn === 0 ||
+      state.pendingWildCard
+    ) {
+      return;
+    }
+
+    const delayMs = 2000 + Math.floor(Math.random() * 2000);
+    const timer = window.setTimeout(() => {
+      botStepRef.current();
     }, delayMs);
 
     return () => window.clearTimeout(timer);
   }, [
-    applyCardPlay,
     finished,
-    handleDrawCard,
     isPaused,
-    state.activeColor,
     state.currentTurn,
-    state.hands,
+    state.hands.length,
+    state.discard.length,
     state.pendingWildCard,
-    topCard,
   ]);
 
   const handleRestart = (nextCount?: number) => {
