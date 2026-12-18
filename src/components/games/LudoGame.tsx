@@ -209,7 +209,7 @@ export function LudoGame({ game }: { game: GameDefinition }) {
         }
         moveToken(currentTurn, bestToken, roll);
       }
-    }, 650);
+    }, 1200);
 
     return () => window.clearTimeout(timer);
   }, [currentTurn, diceValue, isPaused, moveToken, playerCount, tokens, winner]);

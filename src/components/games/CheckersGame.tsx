@@ -246,7 +246,7 @@ export function CheckersGame({ game }: { game: GameDefinition }) {
       });
       scored.sort((a, b) => b.score - a.score);
       executeMove(scored[0].m);
-    }, 520);
+    }, 1100);
 
     return () => window.clearTimeout(timer);
   }, [currentPlayer, executeMove, isPaused, legalMoves, playMode, winner]);

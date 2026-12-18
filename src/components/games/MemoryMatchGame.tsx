@@ -271,7 +271,7 @@ export function MemoryMatchGame({ game }: { game: GameDefinition }) {
       setFlippedIndices([pickA, pickB]);
       setMovesCount((prev) => prev + 1);
       resolveFlip(pickA, pickB, 2);
-    }, 650);
+    }, 1150);
 
     return () => window.clearTimeout(timer);
   }, [

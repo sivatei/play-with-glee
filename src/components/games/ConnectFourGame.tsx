@@ -212,7 +212,7 @@ export function ConnectFourGame({ game }: { game: GameDefinition }) {
       if (botCol !== -1) {
         applyMove(botCol, 2);
       }
-    }, 350);
+    }, 1000);
 
     return () => window.clearTimeout(timer);
   }, [applyMove, board, currentPlayer, effectivelyPaused, gameOver, playMode]);

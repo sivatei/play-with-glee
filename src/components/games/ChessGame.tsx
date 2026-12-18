@@ -129,7 +129,7 @@ export function ChessGame({ game }: { game: GameDefinition }) {
       if (botMove) {
         commitMove(botMove);
       }
-    }, 450);
+    }, 1100);
 
     return () => window.clearTimeout(timer);
   }, [commitMove, finished, isPaused, pendingPromo, playMode, state]);

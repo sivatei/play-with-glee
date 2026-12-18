@@ -411,7 +411,7 @@ export function ColorSplashGame({ game }: { game: GameDefinition }) {
         colorCounts[a] >= colorCounts[b] ? a : b,
       );
       applyCardPlay(botIdx, chosen, bestColor);
-    }, 750);
+    }, 1350);
 
     return () => window.clearTimeout(timer);
   }, [
@@ -528,7 +528,13 @@ export function ColorSplashGame({ game }: { game: GameDefinition }) {
                       Boolean(state.pendingWildCard)
                     }
                     onClick={() => handleDrawCard(0)}
-                    className="group relative transition-transform hover:-translate-y-0.5 active:scale-95 disabled:opacity-60"
+                    className={`group relative rounded-xl transition-all hover:-translate-y-0.5 active:scale-95 disabled:opacity-55 ${
+                      state.currentTurn === 0 && !state.pendingWildCard
+                        ? playableCount === 0
+                          ? "ring-2 ring-amber-400 shadow-[0_0_24px_rgba(251,191,36,0.6)] animate-pulse"
+                          : "ring-2 ring-sky-400/70 shadow-[0_0_18px_rgba(56,189,248,0.35)]"
+                        : ""
+                    }`}
                     aria-label="Draw card"
                   >
                     <div className="absolute left-1 top-1 h-28 w-20 rounded-xl bg-white/20" />
@@ -657,7 +663,13 @@ export function ColorSplashGame({ game }: { game: GameDefinition }) {
                     Boolean(state.pendingWildCard)
                   }
                   onClick={() => handleDrawCard(0)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-white/20 disabled:opacity-45"
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition disabled:opacity-45 ${
+                    state.currentTurn === 0 && !state.pendingWildCard
+                      ? playableCount === 0
+                        ? "border-amber-300 bg-amber-400 text-slate-950 shadow-[0_0_18px_rgba(251,191,36,0.55)] animate-pulse"
+                        : "border-sky-400/70 bg-sky-500/20 text-white shadow-[0_0_14px_rgba(56,189,248,0.3)] hover:bg-sky-500/30"
+                      : "border-white/20 bg-white/10 text-white hover:bg-white/20"
+                  }`}
                 >
                   <Layers className="h-3.5 w-3.5" aria-hidden="true" />
                   Draw
