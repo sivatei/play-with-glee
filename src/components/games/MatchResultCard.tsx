@@ -98,7 +98,7 @@ export function MatchResultCard({
         <Badge tone={badgeTone}>{badgeText}</Badge>
 
         <div className="space-y-1">
-          <h2 className="font-display text-2xl font-extrabold text-ink">
+          <h2 className="font-display text-3xl font-extrabold tracking-tight text-ink">
             {title}
           </h2>
           <p className="text-sm text-muted">{subtitle}</p>

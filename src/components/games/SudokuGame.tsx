@@ -319,9 +319,9 @@ export function SudokuGame({ game }: { game: GameDefinition }) {
 
       {tooManyMistakes ? (
         <MatchResultCard
-          title="3 Mistakes Reached"
-          subtitle="Careful! You made 3 wrong placements on this board."
-          badgeText="Game Over"
+          title="Game Over"
+          subtitle="You made 3 wrong placements on this board."
+          badgeText="3 Mistakes Reached"
           badgeTone="amber"
           durationSeconds={elapsedSeconds}
           movesCount={movesCount}
