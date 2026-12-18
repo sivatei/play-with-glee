@@ -2,11 +2,9 @@
 
 import { useState } from "react";
 import {
-  Award,
   CheckCircle2,
   Flag,
   RotateCcw,
-  Trophy,
   X,
 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
@@ -29,6 +27,29 @@ interface MatchResultCardProps {
   onPlayAgain: () => void;
 }
 
+function getAwardImageSrc(
+  isWinFallback: boolean,
+  placement?: number,
+  totalPlayers?: number,
+): string | null {
+  // Multi-player (3+ players): ranked badges for 1st..5th, NO badge for last player
+  if (placement !== undefined && totalPlayers !== undefined && totalPlayers >= 3) {
+    if (placement >= totalPlayers) return null; // Last player loses -> no badge
+    if (placement === 1) return "/awards/1st.png";
+    if (placement === 2) return "/awards/2nd.png";
+    if (placement === 3) return "/awards/3rd.png";
+    if (placement === 4) return "/awards/4th.png";
+    if (placement === 5) return "/awards/5th.png";
+    return null;
+  }
+
+  // 2-player or solo games: Trophy only for winner, no badge for loser
+  if (placement !== undefined) {
+    return placement === 1 ? "/awards/trophy.png" : null;
+  }
+  return isWinFallback ? "/awards/trophy.png" : null;
+}
+
 export function MatchResultCard({
   title,
   subtitle,
@@ -45,30 +66,13 @@ export function MatchResultCard({
 }: MatchResultCardProps) {
   const [dismissed, setDismissed] = useState(false);
 
-  const isLastPlace =
-    placement !== undefined &&
-    totalPlayers !== undefined &&
-    placement >= totalPlayers;
-  const isPodium =
-    placement !== undefined &&
-    (placement === 2 || placement === 3) &&
-    !isLastPlace;
-  const isWin =
-    placement === 1 ||
-    (!isPodium &&
-      !isLastPlace &&
-      (badgeTone === "secondary" ||
-        /\b(win|won|winner|champion|completed|solved|#1)\b/i.test(
-          `${badgeText} ${title}`,
-        )));
+  const isWinFallback =
+    badgeTone === "secondary" ||
+    /\b(win|won|winner|champion|completed|solved|#1)\b/i.test(
+      `${badgeText} ${title}`,
+    );
 
-  const medallionClass = isWin
-    ? "border-amber-500/50 bg-amber-500/15 text-amber-500"
-    : isPodium && placement === 2
-      ? "border-slate-300/60 bg-slate-300/15 text-slate-300"
-      : isPodium && placement === 3
-        ? "border-amber-700/60 bg-amber-700/15 text-amber-600"
-        : "border-rose-500/40 bg-rose-500/15 text-rose-400";
+  const awardSrc = getAwardImageSrc(isWinFallback, placement, totalPlayers);
 
   const cardContent = (
     <Card className="relative w-full max-w-lg space-y-5 border-primary/40 shadow-2xl">
@@ -84,26 +88,21 @@ export function MatchResultCard({
       ) : null}
 
       <div className="flex flex-col items-center space-y-3 text-center">
-        <div
-          className={`flex h-16 w-16 items-center justify-center rounded-full border-2 ${medallionClass}`}
-        >
-          {isWin ? (
-            <Trophy className="h-8 w-8" aria-hidden="true" />
-          ) : isPodium ? (
-            <Award className="h-8 w-8" aria-hidden="true" />
-          ) : (
+        {awardSrc ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            src={awardSrc}
+            alt={badgeText}
+            className="h-20 w-20 rounded-full object-cover shadow-md"
+            draggable={false}
+          />
+        ) : (
+          <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-rose-500/40 bg-rose-500/15 text-rose-400">
             <Flag className="h-7 w-7" aria-hidden="true" />
-          )}
-        </div>
+          </div>
+        )}
 
-        <Badge tone={badgeTone}>
-          {isWin ? (
-            <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
-          ) : isPodium ? (
-            <Award className="h-3.5 w-3.5" aria-hidden="true" />
-          ) : null}
-          {badgeText}
-        </Badge>
+        <Badge tone={badgeTone}>{badgeText}</Badge>
 
         <div className="space-y-1">
           <h2 className="font-display text-2xl font-extrabold text-ink">
