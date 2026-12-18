@@ -1,59 +1,54 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Layers, RotateCw } from "lucide-react";
-import { Badge } from "@/components/ui/Badge";
+import { Layers, RotateCw, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import type { GameDefinition } from "@/types/games";
+import {
+  ColorSplashCardBack,
+  ColorSplashCardFace,
+  type SplashCardColor,
+  type SplashCardItem,
+  type SplashCardValue,
+} from "./ColorSplashCard";
 import { GameShell } from "./GameShell";
 import { MatchResultCard } from "./MatchResultCard";
 
-type CardColor = "red" | "blue" | "green" | "amber";
-type CardValue =
-  | "0"
-  | "1"
-  | "2"
-  | "3"
-  | "4"
-  | "5"
-  | "6"
-  | "7"
-  | "8"
-  | "9"
-  | "Skip"
-  | "Reverse"
-  | "+2"
-  | "Wild"
-  | "Wild+4";
+const COLORS: SplashCardColor[] = ["red", "blue", "green", "amber"];
 
-interface SplashCard {
-  id: string;
-  color: CardColor | "wild";
-  value: CardValue;
-}
-
-const COLORS: CardColor[] = ["red", "blue", "green", "amber"];
-
-const COLOR_STYLES: Record<CardColor, string> = {
-  red: "bg-rose-600 border-rose-700 text-white",
-  blue: "bg-blue-600 border-blue-700 text-white",
-  green: "bg-emerald-600 border-emerald-700 text-white",
-  amber: "bg-amber-500 border-amber-600 text-slate-950",
-};
-
-const COLOR_LABELS: Record<CardColor, string> = {
+const COLOR_LABELS: Record<SplashCardColor, string> = {
   red: "Red",
   blue: "Blue",
   green: "Green",
-  amber: "Amber",
+  amber: "Yellow",
 };
 
-function buildDeck(): SplashCard[] {
-  const deck: SplashCard[] = [];
+const COLOR_DOT: Record<SplashCardColor, string> = {
+  red: "bg-rose-500",
+  blue: "bg-blue-500",
+  green: "bg-emerald-500",
+  amber: "bg-amber-400",
+};
+
+const COLOR_BTN: Record<SplashCardColor, string> = {
+  red: "bg-rose-500 hover:bg-rose-600 text-white border-rose-300",
+  blue: "bg-blue-500 hover:bg-blue-600 text-white border-blue-300",
+  green: "bg-emerald-500 hover:bg-emerald-600 text-white border-emerald-300",
+  amber: "bg-amber-400 hover:bg-amber-500 text-slate-950 border-amber-200",
+};
+
+const BOT_PROFILES = [
+  { name: "You", initial: "Y", badgeBg: "bg-amber-500 text-slate-950" },
+  { name: "RubyBot", initial: "R", badgeBg: "bg-rose-500 text-white" },
+  { name: "CobaltBot", initial: "C", badgeBg: "bg-blue-500 text-white" },
+  { name: "EmeraldBot", initial: "E", badgeBg: "bg-emerald-500 text-white" },
+];
+
+function buildDeck(): SplashCardItem[] {
+  const deck: SplashCardItem[] = [];
   let seq = 0;
   for (const color of COLORS) {
-    const values: CardValue[] = [
+    const values: SplashCardValue[] = [
       "0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
       "Skip", "Reverse", "+2",
     ];
@@ -76,29 +71,30 @@ function buildDeck(): SplashCard[] {
 }
 
 function isPlayableCard(
-  card: SplashCard,
-  topCard: SplashCard,
-  activeColor: CardColor,
+  card: SplashCardItem,
+  topCard: SplashCardItem,
+  activeColor: SplashCardColor,
 ): boolean {
   if (card.color === "wild") return true;
   return card.color === activeColor || card.value === topCard.value;
 }
 
 interface GameState {
-  hands: SplashCard[][];
-  deck: SplashCard[];
-  discard: SplashCard[];
-  activeColor: CardColor;
+  hands: SplashCardItem[][];
+  deck: SplashCardItem[];
+  discard: SplashCardItem[];
+  activeColor: SplashCardColor;
   currentTurn: number;
   direction: 1 | -1;
   winnerIndex: number | null;
   lastAction: string;
-  pendingWildCard: SplashCard | null;
+  pendingWildCard: SplashCardItem | null;
+  splashCalled: boolean;
 }
 
 function createInitialState(playerCount: number): GameState {
   const deck = buildDeck();
-  const hands: SplashCard[][] = Array.from({ length: playerCount }, () => []);
+  const hands: SplashCardItem[][] = Array.from({ length: playerCount }, () => []);
   for (let c = 0; c < 7; c++) {
     for (let p = 0; p < playerCount; p++) {
       const card = deck.pop();
@@ -114,13 +110,62 @@ function createInitialState(playerCount: number): GameState {
     hands,
     deck,
     discard: [starter],
-    activeColor: starter.color,
+    activeColor: starter.color as SplashCardColor,
     currentTurn: 0,
     direction: 1,
     winnerIndex: null,
     lastAction: "Match started! Your turn.",
     pendingWildCard: null,
+    splashCalled: false,
   };
+}
+
+function OpponentSeat({
+  profile,
+  cardCount,
+  isTurn,
+}: {
+  profile: (typeof BOT_PROFILES)[number];
+  cardCount: number;
+  isTurn: boolean;
+}) {
+  const shownBacks = Math.min(cardCount, 7);
+
+  return (
+    <div className="flex flex-col items-center gap-2">
+      <div
+        className={`flex items-center gap-2 rounded-full border px-3 py-1.5 backdrop-blur-sm transition ${
+          isTurn
+            ? "border-amber-400 bg-white/15 shadow-lg shadow-amber-500/15"
+            : "border-white/15 bg-white/8"
+        }`}
+      >
+        <span
+          className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-extrabold ${profile.badgeBg}`}
+        >
+          {profile.initial}
+        </span>
+        <span className="text-xs font-bold text-white">{profile.name}</span>
+        <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold text-slate-200">
+          {cardCount} {cardCount === 1 ? "CARD" : "CARDS"}
+        </span>
+      </div>
+
+      <div className="flex items-center justify-center pl-3">
+        {Array.from({ length: shownBacks }).map((_, i) => (
+          <div
+            key={i}
+            style={{
+              transform: `rotate(${(i - (shownBacks - 1) / 2) * 4}deg)`,
+            }}
+            className="-ml-3.5 transition-transform"
+          >
+            <ColorSplashCardBack compact className="h-11 w-8 rounded-md border" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 export function ColorSplashGame({ game }: { game: GameDefinition }) {
@@ -134,10 +179,7 @@ export function ColorSplashGame({ game }: { game: GameDefinition }) {
   );
   const savedRef = useRef(false);
 
-  const playerNames = ["You", "RubyBot", "CobaltBot", "EmeraldBot"].slice(
-    0,
-    playerCount,
-  );
+  const playerNames = BOT_PROFILES.slice(0, playerCount).map((p) => p.name);
   const topCard = state.discard[state.discard.length - 1];
   const finished = state.winnerIndex !== null;
 
@@ -183,10 +225,14 @@ export function ColorSplashGame({ game }: { game: GameDefinition }) {
     return () => window.clearTimeout(id);
   }, [elapsedSeconds, movesCount, persistResult, state.winnerIndex]);
 
-  const drawFromDeck = (deck: SplashCard[], discard: SplashCard[], count: number) => {
+  const drawFromDeck = (
+    deck: SplashCardItem[],
+    discard: SplashCardItem[],
+    count: number,
+  ) => {
     const workingDeck = [...deck];
     let workingDiscard = [...discard];
-    const drawn: SplashCard[] = [];
+    const drawn: SplashCardItem[] = [];
 
     for (let i = 0; i < count; i++) {
       if (workingDeck.length === 0 && workingDiscard.length > 1) {
@@ -207,11 +253,13 @@ export function ColorSplashGame({ game }: { game: GameDefinition }) {
   };
 
   const applyCardPlay = useCallback(
-    (playerIdx: number, card: SplashCard, chosenColor?: CardColor) => {
+    (playerIdx: number, card: SplashCardItem, chosenColor?: SplashCardColor) => {
       setState((prev) => {
         if (prev.winnerIndex !== null) return prev;
         const nextHands = prev.hands.map((h) => [...h]);
-        nextHands[playerIdx] = nextHands[playerIdx].filter((c) => c.id !== card.id);
+        nextHands[playerIdx] = nextHands[playerIdx].filter(
+          (c) => c.id !== card.id,
+        );
         const nextDiscard = [...prev.discard, card];
         let nextDeck = [...prev.deck];
         let finalDiscard = nextDiscard;
@@ -233,7 +281,9 @@ export function ColorSplashGame({ game }: { game: GameDefinition }) {
 
         let step = 1;
         let actionNote = `${playerNames[playerIdx]} played ${
-          card.color === "wild" ? `${card.value} (${COLOR_LABELS[nextColor]})` : `${COLOR_LABELS[card.color]} ${card.value}`
+          card.color === "wild"
+            ? `${card.value} (${COLOR_LABELS[nextColor]})`
+            : `${COLOR_LABELS[card.color]} ${card.value}`
         }.`;
 
         if (card.value === "Reverse") {
@@ -270,6 +320,10 @@ export function ColorSplashGame({ game }: { game: GameDefinition }) {
           currentTurn: nextTurn,
           direction: nextDir,
           pendingWildCard: null,
+          splashCalled:
+            playerIdx === 0 && nextHands[0].length > 2
+              ? false
+              : prev.splashCalled,
           lastAction: actionNote,
         };
       });
@@ -278,8 +332,13 @@ export function ColorSplashGame({ game }: { game: GameDefinition }) {
     [playerCount, playerNames],
   );
 
-  const handleHumanCardClick = (card: SplashCard) => {
-    if (finished || isPaused || state.currentTurn !== 0 || state.pendingWildCard) {
+  const handleHumanCardClick = (card: SplashCardItem) => {
+    if (
+      finished ||
+      isPaused ||
+      state.currentTurn !== 0 ||
+      state.pendingWildCard
+    ) {
       return;
     }
     if (!isPlayableCard(card, topCard, state.activeColor)) return;
@@ -308,6 +367,7 @@ export function ColorSplashGame({ game }: { game: GameDefinition }) {
           deck: res.workingDeck,
           discard: res.workingDiscard,
           currentTurn: nextTurn,
+          splashCalled: playerIdx === 0 ? false : prev.splashCalled,
           lastAction: `${playerNames[playerIdx]} drew a card.`,
         };
       });
@@ -318,7 +378,12 @@ export function ColorSplashGame({ game }: { game: GameDefinition }) {
 
   // Bot turns
   useEffect(() => {
-    if (finished || isPaused || state.currentTurn === 0 || state.pendingWildCard) {
+    if (
+      finished ||
+      isPaused ||
+      state.currentTurn === 0 ||
+      state.pendingWildCard
+    ) {
       return;
     }
 
@@ -332,9 +397,8 @@ export function ColorSplashGame({ game }: { game: GameDefinition }) {
         handleDrawCard(botIdx);
         return;
       }
-      const chosen =
-        playable.find((c) => c.color !== "wild") ?? playable[0];
-      const colorCounts: Record<CardColor, number> = {
+      const chosen = playable.find((c) => c.color !== "wild") ?? playable[0];
+      const colorCounts: Record<SplashCardColor, number> = {
         red: 0,
         blue: 0,
         green: 0,
@@ -372,6 +436,15 @@ export function ColorSplashGame({ game }: { game: GameDefinition }) {
     savedRef.current = false;
     setSaveStatus("saving");
   };
+
+  const myHand = state.hands[0] ?? [];
+  const playableCount = myHand.filter((c) =>
+    isPlayableCard(c, topCard, state.activeColor),
+  ).length;
+
+  const topOpponentIdx = playerCount === 2 ? 1 : playerCount === 4 ? 1 : null;
+  const leftOpponentIdx = playerCount === 3 ? 1 : playerCount === 4 ? 2 : null;
+  const rightOpponentIdx = playerCount === 3 ? 2 : playerCount === 4 ? 3 : null;
 
   return (
     <GameShell
@@ -411,77 +484,121 @@ export function ColorSplashGame({ game }: { game: GameDefinition }) {
           durationSeconds={elapsedSeconds}
           movesCount={movesCount}
           extraLabel="Cards Left"
-          extraValue={`${state.hands[0].length}`}
+          extraValue={`${myHand.length}`}
           saveStatus={saveStatus}
           onPlayAgain={() => handleRestart()}
         />
       ) : (
-        <Card className="space-y-5">
-          <div className="grid gap-2 sm:grid-cols-3">
-            {state.hands.slice(1).map((hand, idx) => {
-              const pIdx = idx + 1;
-              const isTurn = state.currentTurn === pIdx;
-              return (
-                <div
-                  key={pIdx}
-                  className={`flex items-center justify-between rounded-2xl border px-3.5 py-2.5 ${
-                    isTurn
-                      ? "border-primary bg-primary/10"
-                      : "border-line bg-surface-soft/70"
-                  }`}
-                >
-                  <span className="text-sm font-bold text-ink">
-                    {playerNames[pIdx]}
+        <div className="relative overflow-hidden rounded-3xl border border-indigo-400/20 bg-gradient-to-b from-[#13183b] via-[#101432] to-[#0a0d23] p-4 text-white shadow-xl sm:p-6">
+          {/* Top Opponent (2P or 4P) */}
+          {topOpponentIdx !== null ? (
+            <div className="mb-4 flex justify-center">
+              <OpponentSeat
+                profile={BOT_PROFILES[topOpponentIdx]}
+                cardCount={state.hands[topOpponentIdx]?.length ?? 0}
+                isTurn={state.currentTurn === topOpponentIdx}
+              />
+            </div>
+          ) : null}
+
+          {/* Middle Row: Left Opponent + Center Table + Right Opponent */}
+          <div className="grid items-center gap-5 md:grid-cols-[1fr_auto_1fr]">
+            <div className="flex justify-center md:justify-start">
+              {leftOpponentIdx !== null ? (
+                <OpponentSeat
+                  profile={BOT_PROFILES[leftOpponentIdx]}
+                  cardCount={state.hands[leftOpponentIdx]?.length ?? 0}
+                  isTurn={state.currentTurn === leftOpponentIdx}
+                />
+              ) : (
+                <div className="hidden md:block" />
+              )}
+            </div>
+
+            {/* Center Piles */}
+            <div className="flex flex-col items-center gap-4">
+              <div className="flex items-center gap-5 sm:gap-7">
+                {/* Draw Pile */}
+                <div className="flex flex-col items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={
+                      state.currentTurn !== 0 ||
+                      isPaused ||
+                      Boolean(state.pendingWildCard)
+                    }
+                    onClick={() => handleDrawCard(0)}
+                    className="group relative transition-transform hover:-translate-y-0.5 active:scale-95 disabled:opacity-60"
+                    aria-label="Draw card"
+                  >
+                    <div className="absolute left-1 top-1 h-28 w-20 rounded-xl bg-white/20" />
+                    <ColorSplashCardBack className="relative h-28 w-20" />
+                    <span className="absolute inset-x-0 bottom-2 text-center text-[10px] font-extrabold uppercase tracking-wider text-white/90">
+                      Draw
+                    </span>
+                  </button>
+                  <span className="text-[11px] font-semibold text-slate-300">
+                    {state.deck.length} cards left
                   </span>
-                  <Badge tone={hand.length === 1 ? "amber" : "neutral"}>
-                    {hand.length} {hand.length === 1 ? "card" : "cards"}
-                  </Badge>
                 </div>
-              );
-            })}
-          </div>
 
-          <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-line bg-surface-soft/50 p-5 sm:flex-row sm:gap-8">
-            <button
-              type="button"
-              disabled={state.currentTurn !== 0 || isPaused || Boolean(state.pendingWildCard)}
-              onClick={() => handleDrawCard(0)}
-              className="flex h-28 w-20 flex-col items-center justify-center rounded-2xl border-2 border-primary/50 bg-primary/15 text-primary transition hover:bg-primary/20 disabled:opacity-50"
-            >
-              <Layers className="h-6 w-6" aria-hidden="true" />
-              <span className="mt-1.5 text-xs font-extrabold">Draw</span>
-              <span className="text-[10px] text-muted">{state.deck.length}</span>
-            </button>
-
-            <div className="flex flex-col items-center gap-2">
-              <div
-                className={`flex h-28 w-20 items-center justify-center rounded-2xl border-2 font-display text-lg font-extrabold shadow-sm ${
-                  topCard.color === "wild"
-                    ? COLOR_STYLES[state.activeColor]
-                    : COLOR_STYLES[topCard.color]
-                }`}
-              >
-                {topCard.value}
+                {/* Discard Pile */}
+                <div className="flex flex-col items-center gap-1.5">
+                  <div className="relative">
+                    <div className="absolute -left-2 top-1 h-28 w-20 -rotate-6 rounded-xl border border-white/30 bg-white/10" />
+                    <ColorSplashCardFace
+                      card={topCard}
+                      activeColor={state.activeColor}
+                      className="relative h-28 w-20 rotate-2"
+                    />
+                  </div>
+                  <span className="text-[11px] font-semibold text-slate-300">
+                    Discard
+                  </span>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <Badge tone="primary">
+
+              {/* Active Color + Direction + Status */}
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-bold text-white">
+                  <span
+                    className={`h-2.5 w-2.5 rounded-full ${COLOR_DOT[state.activeColor]}`}
+                  />
                   Color: {COLOR_LABELS[state.activeColor]}
-                </Badge>
-                <Badge tone="neutral">
-                  <RotateCw className="h-3 w-3" aria-hidden="true" />
-                  {state.direction === 1 ? "CW" : "CCW"}
-                </Badge>
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-bold text-slate-200">
+                  <RotateCw
+                    className={`h-3.5 w-3.5 ${
+                      state.direction === -1 ? "-scale-x-100" : ""
+                    }`}
+                    aria-hidden="true"
+                  />
+                  {state.direction === 1 ? "Clockwise" : "Counter-CW"}
+                </span>
               </div>
+
+              <p className="rounded-full border border-white/10 bg-white/5 px-4 py-1 text-center text-xs font-semibold text-amber-200">
+                {state.lastAction}
+              </p>
+            </div>
+
+            <div className="flex justify-center md:justify-end">
+              {rightOpponentIdx !== null ? (
+                <OpponentSeat
+                  profile={BOT_PROFILES[rightOpponentIdx]}
+                  cardCount={state.hands[rightOpponentIdx]?.length ?? 0}
+                  isTurn={state.currentTurn === rightOpponentIdx}
+                />
+              ) : (
+                <div className="hidden md:block" />
+              )}
             </div>
           </div>
 
-          <p className="text-center text-xs font-semibold text-muted">
-            {state.lastAction}
-          </p>
-
+          {/* Wild Color Picker */}
           {state.pendingWildCard ? (
-            <div className="rounded-2xl border border-primary/40 bg-primary/10 p-4 text-center">
-              <p className="mb-3 text-sm font-bold text-ink">
+            <div className="mt-5 rounded-2xl border border-white/20 bg-white/10 p-4 text-center backdrop-blur-sm">
+              <p className="mb-3 text-sm font-bold text-white">
                 Choose the next active color:
               </p>
               <div className="flex flex-wrap justify-center gap-2">
@@ -490,7 +607,7 @@ export function ColorSplashGame({ game }: { game: GameDefinition }) {
                     key={c}
                     type="button"
                     onClick={() => applyCardPlay(0, state.pendingWildCard!, c)}
-                    className={`rounded-xl border-2 px-4 py-2 text-xs font-extrabold ${COLOR_STYLES[c]}`}
+                    className={`rounded-xl border-2 px-4 py-2 text-xs font-extrabold transition ${COLOR_BTN[c]}`}
                   >
                     {COLOR_LABELS[c]}
                   </button>
@@ -499,27 +616,85 @@ export function ColorSplashGame({ game }: { game: GameDefinition }) {
             </div>
           ) : null}
 
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wide text-muted">
-                Your Hand ({state.hands[0].length})
-              </span>
-              <Badge tone={state.currentTurn === 0 ? "secondary" : "neutral"}>
-                {state.currentTurn === 0 ? "Your Turn" : "Waiting..."}
-              </Badge>
+          {/* Bottom Player Area */}
+          <div className="mt-6 space-y-4 border-t border-white/10 pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-amber-500 text-xs font-extrabold text-slate-950">
+                  Y
+                </span>
+                <div>
+                  <p className="text-xs font-extrabold uppercase tracking-wider text-white">
+                    Your Hand ({myHand.length})
+                  </p>
+                  <p className="text-[11px] text-slate-300">
+                    {playableCount} playable {playableCount === 1 ? "card" : "cards"}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${
+                    state.currentTurn === 0
+                      ? "border-emerald-400/50 bg-emerald-500/20 text-emerald-300"
+                      : "border-white/15 bg-white/10 text-slate-300"
+                  }`}
+                >
+                  <span
+                    className={`h-2 w-2 rounded-full ${
+                      state.currentTurn === 0 ? "bg-emerald-400" : "bg-slate-400"
+                    }`}
+                  />
+                  {state.currentTurn === 0 ? "YOUR TURN" : "WAITING..."}
+                </span>
+
+                <button
+                  type="button"
+                  disabled={
+                    state.currentTurn !== 0 ||
+                    isPaused ||
+                    Boolean(state.pendingWildCard)
+                  }
+                  onClick={() => handleDrawCard(0)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-white/20 disabled:opacity-45"
+                >
+                  <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                  Draw
+                </button>
+
+                <button
+                  type="button"
+                  disabled={myHand.length > 2 || state.splashCalled}
+                  onClick={() =>
+                    setState((prev) => ({
+                      ...prev,
+                      splashCalled: true,
+                      lastAction: "You called SPLASH!",
+                    }))
+                  }
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-extrabold transition ${
+                    state.splashCalled
+                      ? "bg-emerald-500 text-white"
+                      : myHand.length <= 2
+                        ? "bg-rose-500 text-white shadow-lg shadow-rose-500/30 hover:bg-rose-600"
+                        : "border border-white/15 bg-white/10 text-slate-300 opacity-50"
+                  }`}
+                >
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  {state.splashCalled ? "Splashed!" : "Splash!"}
+                </button>
+              </div>
             </div>
-            <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
-              {state.hands[0].map((card) => {
+
+            {/* Fanned Hand */}
+            <div className="flex flex-wrap items-end justify-center gap-2 pt-2 sm:gap-2.5">
+              {myHand.map((card) => {
                 const canPlay =
                   state.currentTurn === 0 &&
                   !isPaused &&
                   !state.pendingWildCard &&
                   isPlayableCard(card, topCard, state.activeColor);
-
-                const cardCls =
-                  card.color === "wild"
-                    ? "bg-slate-800 border-slate-900 text-white"
-                    : COLOR_STYLES[card.color];
 
                 return (
                   <button
@@ -527,19 +702,23 @@ export function ColorSplashGame({ game }: { game: GameDefinition }) {
                     type="button"
                     disabled={!canPlay}
                     onClick={() => handleHumanCardClick(card)}
-                    className={`flex h-20 w-14 flex-col items-center justify-center rounded-xl border-2 font-display text-sm font-extrabold transition sm:h-24 sm:w-16 ${cardCls} ${
+                    aria-label={`${card.color === "wild" ? "Wild" : COLOR_LABELS[card.color]} ${card.value}`}
+                    className={`transition-all duration-150 ${
                       canPlay
-                        ? "hover:-translate-y-1 ring-2 ring-primary/60"
-                        : "opacity-45"
+                        ? "-translate-y-1.5 hover:-translate-y-3 ring-2 ring-white/90 rounded-xl shadow-lg shadow-white/15"
+                        : "opacity-55"
                     }`}
                   >
-                    <span>{card.value}</span>
+                    <ColorSplashCardFace
+                      card={card}
+                      className="h-24 w-16 sm:h-28 sm:w-20"
+                    />
                   </button>
                 );
               })}
             </div>
           </div>
-        </Card>
+        </div>
       )}
     </GameShell>
   );
