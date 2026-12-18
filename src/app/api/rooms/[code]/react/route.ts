@@ -4,12 +4,16 @@ import { getSql } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getRoomSnapshot } from "@/lib/multiplayer/rooms";
 import {
+  CAT_REACTION_TOKENS,
   QUICK_REACTIONS,
   type ConnectFourBoardState,
   type RoomReaction,
 } from "@/types/multiplayer";
 
-const ALLOWED_REACTIONS = new Set<string>(QUICK_REACTIONS);
+const ALLOWED_REACTIONS = new Set<string>([
+  ...QUICK_REACTIONS,
+  ...CAT_REACTION_TOKENS,
+]);
 
 export async function POST(
   request: Request,

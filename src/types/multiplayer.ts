@@ -55,3 +55,18 @@ export const QUICK_REACTIONS = [
   "Good game!",
   "Rematch?",
 ] as const;
+
+export const CAT_REACTION_TOKENS = [
+  ":cat_happy:",
+  ":cat_laughing:",
+  ":cat_love:",
+  ":cat_cool:",
+  ":cat_wow:",
+  ":cat_crying:",
+  ":cat_angry:",
+  ":cat_sleepy:",
+  ":cat_surprised:",
+  ":cat_wink:",
+  ":cat_thinking:",
+  ":cat_party:",
+] as const;

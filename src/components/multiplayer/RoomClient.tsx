@@ -17,6 +17,11 @@ import { GameIcon } from "@/components/games/GameIcon";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import {
+  CAT_EMOJIS,
+  CatEmoji,
+  RichChatText,
+} from "@/components/ui/CatEmoji";
 import { PlayerAvatar } from "@/components/ui/PlayerAvatar";
 import {
   GAMES_CATALOG,
@@ -754,18 +759,37 @@ export function RoomClient({
             </div>
 
             {!isSpectator ? (
-              <div className="flex flex-wrap gap-2">
-                {QUICK_REACTIONS.map((reaction) => (
-                  <button
-                    key={reaction}
-                    type="button"
-                    disabled={busyAction}
-                    onClick={() => callRoomAction("react", { reaction })}
-                    className="rounded-full border border-line bg-surface-soft/80 px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-primary/50 hover:bg-primary/10 disabled:opacity-50"
-                  >
-                    {reaction}
-                  </button>
-                ))}
+              <div className="space-y-2">
+                <div className="flex flex-wrap gap-2">
+                  {QUICK_REACTIONS.map((reaction) => (
+                    <button
+                      key={reaction}
+                      type="button"
+                      disabled={busyAction}
+                      onClick={() => callRoomAction("react", { reaction })}
+                      className="rounded-full border border-line bg-surface-soft/80 px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-primary/50 hover:bg-primary/10 disabled:opacity-50"
+                    >
+                      {reaction}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {CAT_EMOJIS.map((emoji) => (
+                    <button
+                      key={emoji.id}
+                      type="button"
+                      title={emoji.label}
+                      aria-label={emoji.label}
+                      disabled={busyAction}
+                      onClick={() =>
+                        callRoomAction("react", { reaction: emoji.token })
+                      }
+                      className="rounded-xl border border-line bg-surface-soft/80 p-1 transition-colors hover:border-primary/50 hover:bg-primary/10 disabled:opacity-50"
+                    >
+                      <CatEmoji id={emoji.id} size="sm" />
+                    </button>
+                  ))}
+                </div>
               </div>
             ) : (
               <p className="text-xs text-muted">
@@ -791,7 +815,9 @@ export function RoomClient({
                       <span className="font-bold text-ink">
                         {item.username}:{" "}
                       </span>
-                      <span className="text-ink">{item.text}</span>
+                      <span className="text-ink">
+                        <RichChatText text={item.text} emojiSize="sm" />
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -811,25 +837,42 @@ export function RoomClient({
                 Lobby Quick Reactions
               </h2>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {QUICK_REACTIONS.map((reaction) => (
-                <button
-                  key={reaction}
-                  type="button"
-                  disabled={busyAction}
-                  onClick={() => callRoomAction("react", { reaction })}
-                  className="rounded-full border border-line bg-surface-soft/80 px-3 py-1 text-xs font-semibold text-ink hover:border-primary/50"
-                >
-                  {reaction}
-                </button>
-              ))}
-            </div>
+              <div className="flex flex-wrap gap-2">
+                {QUICK_REACTIONS.map((reaction) => (
+                  <button
+                    key={reaction}
+                    type="button"
+                    disabled={busyAction}
+                    onClick={() => callRoomAction("react", { reaction })}
+                    className="rounded-full border border-line bg-surface-soft/80 px-3 py-1 text-xs font-semibold text-ink hover:border-primary/50"
+                  >
+                    {reaction}
+                  </button>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {CAT_EMOJIS.map((emoji) => (
+                  <button
+                    key={emoji.id}
+                    type="button"
+                    title={emoji.label}
+                    aria-label={emoji.label}
+                    disabled={busyAction}
+                    onClick={() =>
+                      callRoomAction("react", { reaction: emoji.token })
+                    }
+                    className="rounded-xl border border-line bg-surface-soft/80 p-1 transition hover:border-primary/50 hover:bg-primary/10 disabled:opacity-50"
+                  >
+                    <CatEmoji id={emoji.id} size="sm" />
+                  </button>
+                ))}
+              </div>
           </div>
           {room.state.reactions.length > 0 ? (
             <div className="flex flex-wrap gap-2 border-t border-line pt-3">
               {room.state.reactions.slice(-5).map((item) => (
                 <Badge key={item.id} tone="neutral">
-                  {item.username}: {item.text}
+                  {item.username}: <RichChatText text={item.text} emojiSize="xs" />
                 </Badge>
               ))}
             </div>

@@ -14,10 +14,56 @@ import { Ban, Flag, Send, VolumeX } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import {
+  CAT_EMOJIS,
+  CatEmoji,
+  RichChatText,
+} from "@/components/ui/CatEmoji";
 import { PlayerAvatar } from "@/components/ui/PlayerAvatar";
 import type { ConversationSummary, DirectMessageItem } from "@/types/social";
 
-const QUICK_EMOJIS = ["👋", "🎉", "😄", "🔥", "🎮", "👏"];
+function formatChatDateLabel(iso: string): string {
+  const date = new Date(iso);
+  const now = new Date();
+  const startOfToday = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate(),
+  );
+  const startOfMsg = new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate(),
+  );
+  const diffDays = Math.round(
+    (startOfToday.getTime() - startOfMsg.getTime()) / 86400000,
+  );
+  if (diffDays === 0) return "Today";
+  if (diffDays === 1) return "Yesterday";
+  return date.toLocaleDateString([], {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+function formatConversationTimestamp(iso: string): string {
+  const date = new Date(iso);
+  const now = new Date();
+  const isToday =
+    date.getFullYear() === now.getFullYear() &&
+    date.getMonth() === now.getMonth() &&
+    date.getDate() === now.getDate();
+
+  if (isToday) {
+    return date.toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    });
+  }
+  return date.toLocaleDateString([], { month: "short", day: "numeric" });
+}
 
 interface MessagesClientProps {
   currentUserId: string;
@@ -267,18 +313,18 @@ function MessagesInner({
                           {conv.friend.username}
                         </p>
                         <p className="truncate text-xs text-muted">
-                          {conv.lastMessage ?? conv.friend.presence}
+                          {conv.lastMessage ? (
+                            <RichChatText text={conv.lastMessage} emojiSize="xs" />
+                          ) : (
+                            conv.friend.presence
+                          )}
                         </p>
                       </div>
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-1">
                       {conv.lastMessageAt ? (
                         <span className="text-[11px] font-medium text-muted">
-                          {new Date(conv.lastMessageAt).toLocaleTimeString([], {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                            hour12: false,
-                          })}
+                          {formatConversationTimestamp(conv.lastMessageAt)}
                         </span>
                       ) : null}
                       {conv.unreadCount > 0 ? (
@@ -368,33 +414,48 @@ function MessagesInner({
                     No messages yet — say hello!
                   </p>
                 ) : (
-                  messages.map((msg) => {
+                  messages.map((msg, idx) => {
                     const isMine = msg.senderId === currentUserId;
                     const isPending = msg.id.startsWith("temp-");
+                    const dateKey = new Date(msg.createdAt).toDateString();
+                    const prevDateKey =
+                      idx > 0
+                        ? new Date(messages[idx - 1].createdAt).toDateString()
+                        : null;
+                    const showDateDivider = dateKey !== prevDateKey;
+
                     return (
-                      <div
-                        key={msg.id}
-                        className={`flex ${isMine ? "justify-end" : "justify-start"}`}
-                      >
+                      <div key={msg.id} className="space-y-2.5">
+                        {showDateDivider ? (
+                          <div className="flex justify-center py-1">
+                            <span className="rounded-full border border-line bg-surface-soft/80 px-3 py-0.5 text-[11px] font-semibold text-muted">
+                              {formatChatDateLabel(msg.createdAt)}
+                            </span>
+                          </div>
+                        ) : null}
                         <div
-                          className={`flex max-w-[80%] flex-wrap items-end gap-x-2 gap-y-0.5 rounded-2xl px-3.5 py-2 text-sm transition-opacity ${
-                            isMine
-                              ? "bg-primary text-white"
-                              : "border border-line bg-surface-soft text-ink"
-                          } ${isPending ? "opacity-75" : ""}`}
+                          className={`flex ${isMine ? "justify-end" : "justify-start"}`}
                         >
-                          <span className="break-words">{msg.body}</span>
-                          <span
-                            className={`ml-auto shrink-0 text-[10px] leading-none ${
-                              isMine ? "text-white/75" : "text-muted"
-                            }`}
+                          <div
+                            className={`flex max-w-[80%] flex-wrap items-end gap-x-2 gap-y-0.5 rounded-2xl px-3.5 py-2 text-sm transition-opacity ${
+                              isMine
+                                ? "bg-primary text-white"
+                                : "border border-line bg-surface-soft text-ink"
+                            } ${isPending ? "opacity-75" : ""}`}
                           >
-                            {new Date(msg.createdAt).toLocaleTimeString([], {
-                              hour: "2-digit",
-                              minute: "2-digit",
-                              hour12: false,
-                            })}
-                          </span>
+                            <RichChatText text={msg.body} />
+                            <span
+                              className={`ml-auto shrink-0 text-[10px] leading-none ${
+                                isMine ? "text-white/75" : "text-muted"
+                              }`}
+                            >
+                              {new Date(msg.createdAt).toLocaleTimeString([], {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                                hour12: false,
+                              })}
+                            </span>
+                          </div>
                         </div>
                       </div>
                     );
@@ -405,14 +466,18 @@ function MessagesInner({
 
               <form onSubmit={handleSend} className="space-y-2 border-t border-line pt-3">
                 <div className="flex flex-wrap gap-1.5">
-                  {QUICK_EMOJIS.map((emoji) => (
+                  {CAT_EMOJIS.map((emoji) => (
                     <button
-                      key={emoji}
+                      key={emoji.id}
                       type="button"
-                      onClick={() => setDraft((prev) => `${prev}${emoji}`)}
-                      className="rounded-full border border-line bg-surface-soft/70 px-2.5 py-0.5 text-sm hover:border-primary/40"
+                      title={emoji.label}
+                      aria-label={emoji.label}
+                      onClick={() =>
+                        setDraft((prev) => `${prev}${emoji.token}`)
+                      }
+                      className="rounded-xl border border-line bg-surface-soft/70 p-1.5 transition hover:border-primary/40 hover:bg-primary/10"
                     >
-                      {emoji}
+                      <CatEmoji id={emoji.id} size="sm" />
                     </button>
                   ))}
                 </div>
