@@ -102,6 +102,7 @@ interface GameState {
   lastAction: string;
   pendingWildCard: SplashCardItem | null;
   splashCalled: boolean;
+  drawnThisTurn: boolean;
 }
 
 function createInitialState(playerCount: number): GameState {
@@ -129,6 +130,7 @@ function createInitialState(playerCount: number): GameState {
     lastAction: "Match started! Your turn.",
     pendingWildCard: null,
     splashCalled: false,
+    drawnThisTurn: false,
   };
 }
 
@@ -334,6 +336,7 @@ export function ColorSplashGame({ game }: { game: GameDefinition }) {
           currentTurn: nextTurn,
           direction: nextDir,
           pendingWildCard: null,
+          drawnThisTurn: false,
           splashCalled:
             playerIdx === 0 && nextHands[0].length > 2
               ? false
@@ -367,12 +370,34 @@ export function ColorSplashGame({ game }: { game: GameDefinition }) {
   const handleDrawCard = useCallback(
     (playerIdx: number) => {
       setState((prev) => {
-        if (prev.winnerIndex !== null) return prev;
+        if (prev.winnerIndex !== null || prev.drawnThisTurn) return prev;
         const res = drawFromDeck(prev.deck, prev.discard, 1);
         const nextHands = prev.hands.map((h) => [...h]);
-        if (res.drawn[0]) {
-          nextHands[playerIdx].push(res.drawn[0]);
+        const drawnCard = res.drawn[0];
+        if (drawnCard) {
+          nextHands[playerIdx].push(drawnCard);
         }
+        const prevTopCard = prev.discard[prev.discard.length - 1];
+        const canPlayDrawn =
+          drawnCard !== undefined &&
+          isPlayableCard(drawnCard, prevTopCard, prev.activeColor);
+
+        if (canPlayDrawn) {
+          return {
+            ...prev,
+            hands: nextHands,
+            deck: res.workingDeck,
+            discard: res.workingDiscard,
+            currentTurn: playerIdx,
+            drawnThisTurn: true,
+            splashCalled: playerIdx === 0 ? false : prev.splashCalled,
+            lastAction:
+              playerIdx === 0
+                ? "You drew a playable card! Play it or Pass Turn."
+                : `${playerNames[playerIdx]} drew a playable card!`,
+          };
+        }
+
         const nextTurn =
           (playerIdx + prev.direction + playerCount) % playerCount;
         return {
@@ -381,6 +406,7 @@ export function ColorSplashGame({ game }: { game: GameDefinition }) {
           deck: res.workingDeck,
           discard: res.workingDiscard,
           currentTurn: nextTurn,
+          drawnThisTurn: false,
           splashCalled: playerIdx === 0 ? false : prev.splashCalled,
           lastAction: `${playerNames[playerIdx]} drew a card.`,
         };
@@ -389,6 +415,21 @@ export function ColorSplashGame({ game }: { game: GameDefinition }) {
     },
     [playerCount, playerNames],
   );
+
+  const handlePassTurn = useCallback(() => {
+    setState((prev) => {
+      if (prev.winnerIndex !== null || prev.currentTurn !== 0 || !prev.drawnThisTurn) {
+        return prev;
+      }
+      const nextTurn = (0 + prev.direction + playerCount) % playerCount;
+      return {
+        ...prev,
+        currentTurn: nextTurn,
+        drawnThisTurn: false,
+        lastAction: "You kept the card and passed your turn.",
+      };
+    });
+  }, [playerCount]);
 
   const botStepRef = useRef<() => void>(() => {});
   useEffect(() => {
@@ -575,12 +616,15 @@ export function ColorSplashGame({ game }: { game: GameDefinition }) {
                     type="button"
                     disabled={
                       state.currentTurn !== 0 ||
+                      state.drawnThisTurn ||
                       isPaused ||
                       Boolean(state.pendingWildCard)
                     }
                     onClick={() => handleDrawCard(0)}
                     className={`group relative rounded-xl transition-all hover:-translate-y-0.5 active:scale-95 disabled:opacity-55 ${
-                      state.currentTurn === 0 && !state.pendingWildCard
+                      state.currentTurn === 0 &&
+                      !state.drawnThisTurn &&
+                      !state.pendingWildCard
                         ? playableCount === 0
                           ? "ring-2 ring-amber-400 shadow-[0_0_24px_rgba(251,191,36,0.6)] animate-pulse"
                           : "ring-2 ring-sky-400/70 shadow-[0_0_18px_rgba(56,189,248,0.35)]"
@@ -709,12 +753,15 @@ export function ColorSplashGame({ game }: { game: GameDefinition }) {
                   type="button"
                   disabled={
                     state.currentTurn !== 0 ||
+                    state.drawnThisTurn ||
                     isPaused ||
                     Boolean(state.pendingWildCard)
                   }
                   onClick={() => handleDrawCard(0)}
                   className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition disabled:opacity-45 ${
-                    state.currentTurn === 0 && !state.pendingWildCard
+                    state.currentTurn === 0 &&
+                    !state.drawnThisTurn &&
+                    !state.pendingWildCard
                       ? playableCount === 0
                         ? "border-amber-300 bg-amber-400 text-slate-950 shadow-[0_0_18px_rgba(251,191,36,0.55)] animate-pulse"
                         : "border-sky-400/70 bg-sky-500/20 text-white shadow-[0_0_14px_rgba(56,189,248,0.3)] hover:bg-sky-500/30"
@@ -724,6 +771,17 @@ export function ColorSplashGame({ game }: { game: GameDefinition }) {
                   <Layers className="h-3.5 w-3.5" aria-hidden="true" />
                   Draw
                 </button>
+
+                {state.currentTurn === 0 && state.drawnThisTurn ? (
+                  <button
+                    type="button"
+                    disabled={isPaused || Boolean(state.pendingWildCard)}
+                    onClick={handlePassTurn}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-white/25 disabled:opacity-45"
+                  >
+                    Pass Turn
+                  </button>
+                ) : null}
 
                 <button
                   type="button"
