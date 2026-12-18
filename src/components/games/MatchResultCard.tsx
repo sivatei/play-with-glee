@@ -3,7 +3,6 @@
 import { useState } from "react";
 import {
   CheckCircle2,
-  Flag,
   RotateCcw,
   X,
 } from "lucide-react";
@@ -88,19 +87,13 @@ export function MatchResultCard({
       ) : null}
 
       <div className="flex flex-col items-center space-y-3 text-center">
-        {awardSrc ? (
-          /* eslint-disable-next-line @next/next/no-img-element */
-          <img
-            src={awardSrc}
-            alt={badgeText}
-            className="h-20 w-20 rounded-full object-cover shadow-md"
-            draggable={false}
-          />
-        ) : (
-          <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-rose-500/40 bg-rose-500/15 text-rose-400">
-            <Flag className="h-7 w-7" aria-hidden="true" />
-          </div>
-        )}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={awardSrc ?? "/awards/gameover.png"}
+          alt={badgeText}
+          className="h-20 w-20 rounded-full object-cover shadow-md"
+          draggable={false}
+        />
 
         <Badge tone={badgeTone}>{badgeText}</Badge>
 
